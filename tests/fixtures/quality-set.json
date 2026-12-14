@@ -1,0 +1,1360 @@
+{
+ "about": "Made-up texts and questions with known answers, for measuring how well the search finds things. Nothing here comes from a real document or a real message. Every name, number and code is invented.",
+ "texts": [
+  {
+   "id": "A-en-1",
+   "language": "en",
+   "path": "Alder Works UK/People/Holloway contract summary.docx",
+   "text": "Under her contract of employment Maren Holloway must give three months' notice before leaving, and the company must give her the same. During that time she keeps her salary and her company phone, and she may be asked to stay at home."
+  },
+  {
+   "id": "A-en-2",
+   "language": "en",
+   "path": "Alder Works UK/People/Leave rules.pdf",
+   "text": "Staff may carry over up to five days of unused annual leave into the next year. Days carried over must be taken before the end of March or they are lost. Requests go to the line manager on form HR-7."
+  },
+  {
+   "id": "A-pt-1",
+   "language": "pt",
+   "path": "Alder Works Brasil/Pessoal/Novo técnico.docx",
+   "text": "O período experimental do novo técnico de laboratório é de noventa dias. Durante esse tempo qualquer das partes pode terminar o vínculo sem aviso prévio nem indemnização. A avaliação final é feita pela chefe de laboratório."
+  },
+  {
+   "id": "A-pt-2",
+   "language": "pt",
+   "path": "Alder Works Brasil/Pessoal/Salários deste ano.pdf",
+   "text": "A revisão salarial deste ano será de três por cento para todos os colaboradores, com efeitos a partir de julho. Os aumentos por mérito são decididos em separado pela direção, até ao limite de dois por cento adicionais."
+  },
+  {
+   "id": "A-es-1",
+   "language": "es",
+   "path": "Alder Works Chile/Personal/Normas de oficina.docx",
+   "text": "El personal de oficina puede trabajar desde casa dos días por semana, previo acuerdo con su responsable. La empresa entrega un ordenador portátil y paga una ayuda mensual de treinta euros para la conexión."
+  },
+  {
+   "id": "A-es-2",
+   "language": "es",
+   "path": "Alder Works Chile/Personal/Jornada.pdf",
+   "text": "Las horas extraordinarias se pagan con un recargo del cincuenta por ciento, o se compensan con tiempo libre dentro de los cuatro meses siguientes. Ningún empleado puede superar las ochenta horas extraordinarias al año."
+  },
+  {
+   "id": "B-en-1",
+   "language": "en",
+   "path": "Alder Works UK/Insurance/Liability renewal.pdf",
+   "text": "The product liability policy HL-208831 with Wexcombe Mutual was renewed for twelve months. Cover is five million pounds for any one event, and the excess rose to ten thousand pounds. The premium went up by eight per cent."
+  },
+  {
+   "id": "B-en-2",
+   "language": "en",
+   "path": "Alder Works UK/Insurance/Store room.docx",
+   "text": "We reported the flood in the store room to the insurer the next morning. The loss adjuster visited on Thursday and accepted that the burst pipe was sudden and accidental. Spoiled stock worth about fourteen thousand pounds will be paid for, less the excess."
+  },
+  {
+   "id": "B-pt-1",
+   "language": "pt",
+   "path": "Alder Works Brasil/Seguros/Saúde do grupo.pdf",
+   "text": "O seguro de saúde do grupo passa a incluir consultas de psicologia e fisioterapia, até doze sessões por ano. Os familiares podem ser incluídos pagando metade do prémio. A apólice tem o número SG-55210."
+  },
+  {
+   "id": "B-pt-2",
+   "language": "pt",
+   "path": "Alder Works Brasil/Seguros/Parque de estacionamento.docx",
+   "text": "O embate no parque de estacionamento foi participado à seguradora com a declaração amigável assinada pelos dois condutores. A peritagem ficou marcada para segunda-feira e o carro de substituição está garantido por dez dias."
+  },
+  {
+   "id": "B-es-1",
+   "language": "es",
+   "path": "Alder Works Chile/Seguros/Mercancías.pdf",
+   "text": "La póliza de transporte cubre las mercancías desde la salida de fábrica hasta la entrega al cliente, incluidos el robo y la avería por agua de mar. Quedan excluidos los daños por embalaje insuficiente. Número de póliza TM-31876."
+  },
+  {
+   "id": "B-es-2",
+   "language": "es",
+   "path": "Alder Works Chile/Seguros/Edificio.docx",
+   "text": "Hemos decidido no renovar el seguro del edificio con la compañía actual, porque subió la prima un veinte por ciento sin dar razones. La carta de cancelación debe enviarse con dos meses de antelación al vencimiento."
+  },
+  {
+   "id": "C-en-1",
+   "language": "en",
+   "path": "Alder Works UK/Patents/Examiner report.pdf",
+   "text": "The examiner raised a lack of inventive step against claims 1 to 6 of application EP4118902, citing two earlier documents. Our attorney proposes to limit claim 1 to the surfactant blend of the examples and to file the reply before the deadline of 14 May."
+  },
+  {
+   "id": "C-en-2",
+   "language": "en",
+   "path": "Alder Works UK/Patents/Where to file.docx",
+   "text": "The priority year for the dust binder invention ends on 2 September. By then we must decide in which countries to file. The attorney recommends an international application, which postpones the national costs by eighteen months."
+  },
+  {
+   "id": "C-pt-1",
+   "language": "pt",
+   "path": "Alder Works Brasil/Patentes/Anuidades.pdf",
+   "text": "As anuidades da patente brasileira vencem em outubro. Se não forem pagas dentro do prazo, ainda é possível pagar com multa nos seis meses seguintes; depois disso a patente caduca definitivamente."
+  },
+  {
+   "id": "C-pt-2",
+   "language": "pt",
+   "path": "Alder Works Brasil/Patentes/Antes do depósito.docx",
+   "text": "Antes do depósito do pedido, nenhum resultado dos ensaios pode ser mostrado a clientes sem um acordo de confidencialidade assinado. Uma divulgação pública destruiria a novidade da invenção."
+  },
+  {
+   "id": "C-es-1",
+   "language": "es",
+   "path": "Alder Works Chile/Patentes/Estudio.pdf",
+   "text": "El estudio de libertad de operación encontró una patente de un competidor que cubre mezclas con más de un diez por ciento de glicol. Nuestra fórmula contiene un seis por ciento, por lo que el riesgo de infracción se considera bajo."
+  },
+  {
+   "id": "C-es-2",
+   "language": "es",
+   "path": "Alder Works Chile/Patentes/Inventores.docx",
+   "text": "Los inventores ceden a la empresa todos los derechos sobre la invención. A cambio recibirán una gratificación única cuando se conceda la patente y una participación del dos por ciento en las licencias."
+  },
+  {
+   "id": "D-en-1",
+   "language": "en",
+   "path": "Alder Works UK/Travel/Zurich.docx",
+   "text": "Flight LX 318 to Zurich leaves Heathrow at 07:40 on Monday. The return is on Wednesday evening. A room is booked for two nights at the Hotel Sternen, five minutes on foot from the customer's office."
+  },
+  {
+   "id": "D-en-2",
+   "language": "en",
+   "path": "Alder Works UK/Travel/Brazil entry rules.pdf",
+   "text": "For the trip to Sao Paulo no visa is needed for stays under ninety days, but the passport must be valid for six more months. Yellow fever vaccination is advised for the visit to the mine in the interior."
+  },
+  {
+   "id": "D-pt-1",
+   "language": "pt",
+   "path": "Alder Works Brasil/Viagens/Reembolsos.pdf",
+   "text": "As despesas de viagem devem ser apresentadas até ao dia cinco do mês seguinte, com os recibos originais. Refeições são reembolsadas até quarenta euros por dia; táxis só quando não houver transporte público."
+  },
+  {
+   "id": "D-pt-2",
+   "language": "pt",
+   "path": "Alder Works Brasil/Viagens/Feira.docx",
+   "text": "O stand na feira de mineração de Belo Horizonte tem dezoito metros quadrados e fica no pavilhão dois. A montagem começa dois dias antes da abertura e precisamos de enviar as amostras e os folhetos com três semanas de antecedência."
+  },
+  {
+   "id": "D-es-1",
+   "language": "es",
+   "path": "Alder Works Chile/Viajes/Coche.pdf",
+   "text": "El coche de alquiler se recoge en el aeropuerto de Santiago y se devuelve en Antofagasta. El contrato incluye kilometraje ilimitado y seguro a todo riesgo, pero no permite circular por caminos sin asfaltar."
+  },
+  {
+   "id": "D-es-2",
+   "language": "es",
+   "path": "Alder Works Chile/Viajes/Bilbao.docx",
+   "text": "La visita a la planta de Bilbao se aplaza una semana por la huelga de trenes. Los billetes ya comprados pueden cambiarse sin coste y el hotel aceptó mover la reserva."
+  },
+  {
+   "id": "E-en-1",
+   "language": "en",
+   "path": "Alder Works UK/IT/File server.docx",
+   "text": "The file server is backed up every night to a second disk in the office and once a week to an encrypted drive kept in the bank's safe deposit box. A test restore is done every quarter."
+  },
+  {
+   "id": "E-en-2",
+   "language": "en",
+   "path": "Alder Works UK/IT/Tuesday.pdf",
+   "text": "The email service was down for about four hours on Tuesday because the provider's certificate had expired. No messages were lost; those sent during the outage were delivered late in the afternoon."
+  },
+  {
+   "id": "E-pt-1",
+   "language": "pt",
+   "path": "Alder Works Brasil/Informática/Regras de acesso.pdf",
+   "text": "As palavras-passe devem ter pelo menos catorze caracteres e não podem repetir-se entre serviços. A autenticação em dois passos passa a ser obrigatória para o correio e para a contabilidade."
+  },
+  {
+   "id": "E-pt-2",
+   "language": "pt",
+   "path": "Alder Works Brasil/Informática/Portáteis.docx",
+   "text": "Os portáteis com mais de cinco anos serão substituídos em janeiro. Antes da entrega, os discos antigos são apagados de forma segura e os equipamentos seguem para reciclagem certificada."
+  },
+  {
+   "id": "E-es-1",
+   "language": "es",
+   "path": "Alder Works Chile/Sistemas/Aviso.docx",
+   "text": "Varios empleados recibieron un correo falso que imitaba al banco y pedía confirmar las claves. Nadie debe abrir el enlace. Quien lo haya hecho tiene que avisar de inmediato al responsable de sistemas."
+  },
+  {
+   "id": "E-es-2",
+   "language": "es",
+   "path": "Alder Works Chile/Sistemas/Contabilidad.pdf",
+   "text": "La licencia del programa de contabilidad vence a fin de mes y cuesta mil doscientos euros al año por cinco usuarios. El proveedor ofrece un descuento del diez por ciento si se contratan tres años."
+  },
+  {
+   "id": "F-en-1",
+   "language": "en",
+   "path": "Alder Works UK/Tax/Quarter to June.pdf",
+   "text": "The VAT return for the quarter to 30 June must be filed and paid by 7 August. Input tax on the new mixer can be recovered in full. The accountant needs the import documents for the shipment from Rotterdam."
+  },
+  {
+   "id": "F-en-2",
+   "language": "en",
+   "path": "Alder Works UK/Tax/Research claim.docx",
+   "text": "Our claim for research and development tax relief covers the salaries of the two chemists and the cost of the pilot trials. The adviser expects a repayment of about thirty thousand pounds within three months."
+  },
+  {
+   "id": "F-pt-1",
+   "language": "pt",
+   "path": "Personal/Finanças/Declaração anual.pdf",
+   "text": "A declaração de IRS deve ser entregue entre abril e junho. As despesas de saúde e de educação já aparecem no portal das finanças, mas convém confirmar as faturas da farmácia, que por vezes ficam pendentes."
+  },
+  {
+   "id": "F-pt-2",
+   "language": "pt",
+   "path": "Alder Works Brasil/Impostos/Pagamentos ao Reino Unido.docx",
+   "text": "Sobre os royalties pagos à empresa do Reino Unido há retenção na fonte de dez por cento, ao abrigo da convenção para evitar a dupla tributação. É preciso o certificado de residência fiscal atualizado."
+  },
+  {
+   "id": "F-es-1",
+   "language": "es",
+   "path": "Alder Works Chile/Impuestos/Requerimiento.pdf",
+   "text": "La agencia tributaria ha abierto una comprobación del impuesto de sociedades de los dos últimos ejercicios. Pide los libros contables, los contratos con empresas del grupo y la justificación de los precios de transferencia."
+  },
+  {
+   "id": "F-es-2",
+   "language": "es",
+   "path": "Alder Works Chile/Impuestos/Trimestre.docx",
+   "text": "Por presentar la declaración trimestral con doce días de retraso se aplicó un recargo del uno por ciento más intereses. Se puede pedir el aplazamiento del pago si se aporta una garantía."
+  },
+  {
+   "id": "G-en-1",
+   "language": "en",
+   "path": "Personal/Health/March appointment.txt",
+   "text": "The appointment with the eye specialist is on 3 March at half past nine. Bring the old glasses and the list of current medicines. The drops will blur the sight for a few hours, so do not drive home."
+  },
+  {
+   "id": "G-en-2",
+   "language": "en",
+   "path": "Personal/Health/Knee.txt",
+   "text": "After the knee operation the surgeon prescribed six weeks of physiotherapy, twice a week. Cycling on the flat is allowed from the third week; running must wait until the swelling has gone."
+  },
+  {
+   "id": "G-pt-1",
+   "language": "pt",
+   "path": "Personal/Saúde/Dentista.txt",
+   "text": "O dentista recomendou a extração do dente do siso do lado esquerdo. A cirurgia é feita com anestesia local, demora cerca de quarenta minutos e pede dois dias de repouso com alimentação mole."
+  },
+  {
+   "id": "G-pt-2",
+   "language": "pt",
+   "path": "Personal/Saúde/Análises.txt",
+   "text": "As análises ao sangue mostraram o colesterol um pouco acima do desejável. A médica aconselhou menos gorduras, mais exercício e a repetição das análises daqui a seis meses, sem medicação por agora."
+  },
+  {
+   "id": "G-es-1",
+   "language": "es",
+   "path": "Personal/Salud/Otoño.txt",
+   "text": "La vacuna contra la gripe se pone en el centro de salud a partir de octubre, sin cita para mayores de sesenta años. Puede doler el brazo uno o dos días; no hace falta guardar reposo."
+  },
+  {
+   "id": "G-es-2",
+   "language": "es",
+   "path": "Personal/Salud/Pruebas.txt",
+   "text": "Las pruebas de alergia dieron positivo al polen de olivo y a los ácaros del polvo. El especialista recetó un antihistamínico diario durante la primavera y fundas especiales para el colchón."
+  },
+  {
+   "id": "H-en-1",
+   "language": "en",
+   "path": "Alder Works UK/Vehicles/Estate car.docx",
+   "text": "The lease on the grey estate car ends in November. We can hand it back, paying for any mileage above sixty thousand, or buy it for the residual value of nine thousand pounds."
+  },
+  {
+   "id": "H-en-2",
+   "language": "en",
+   "path": "Alder Works UK/Vehicles/Van.pdf",
+   "text": "The van failed its annual roadworthiness test because of worn brake discs and a cracked mirror. The garage quoted three hundred and forty pounds for the repair and can retest it on Friday."
+  },
+  {
+   "id": "H-pt-1",
+   "language": "pt",
+   "path": "Personal/Carro/Autoestrada.pdf",
+   "text": "Chegou uma multa por excesso de velocidade na autoestrada: cento e quarenta e dois quilómetros por hora num troço limitado a cento e vinte. O pagamento voluntário dentro de quinze dias reduz o valor para metade."
+  },
+  {
+   "id": "H-pt-2",
+   "language": "pt",
+   "path": "Personal/Carro/Garagem do prédio.docx",
+   "text": "A instalação do carregador para o carro elétrico na garagem do prédio foi aprovada pela assembleia de condóminos. O custo fica a cargo do proprietário e o consumo é medido por um contador próprio."
+  },
+  {
+   "id": "H-es-1",
+   "language": "es",
+   "path": "Alder Works Chile/Vehículos/Furgoneta vieja.docx",
+   "text": "Vendimos la furgoneta vieja a un particular por cuatro mil euros. El cambio de titular se hizo en tráfico el mismo día y el comprador se hace cargo del impuesto de circulación desde enero."
+  },
+  {
+   "id": "H-es-2",
+   "language": "es",
+   "path": "Alder Works Chile/Vehículos/Taller.pdf",
+   "text": "Hay que cambiar los cuatro neumáticos antes del invierno: el dibujo está por debajo del mínimo legal. El taller propone una marca de gama media por trescientos ochenta euros, montaje incluido."
+  },
+  {
+   "id": "I-en-1",
+   "language": "en",
+   "path": "Alder Works UK/Complaints/Ammonia.docx",
+   "text": "Pellow Aggregates complained that the last three drums of binder had a strong smell of ammonia and a darker colour than usual. We asked them to hold the drums and send us samples with the batch numbers."
+  },
+  {
+   "id": "I-en-2",
+   "language": "en",
+   "path": "Alder Works UK/Complaints/Credit note request.pdf",
+   "text": "The customer is asking for a credit note because the delivery arrived nine days late and their line stood still for a shift. Our terms limit compensation to the freight cost, but sales would like to offer more to keep the account."
+  },
+  {
+   "id": "I-pt-1",
+   "language": "pt",
+   "path": "Alder Works Brasil/Reclamações/Pedreira.docx",
+   "text": "O cliente da pedreira queixa-se de que o produto faz demasiada espuma no tanque de mistura quando a água está fria. Vamos enviar um técnico para acompanhar a diluição e, se for preciso, juntar um antiespumante."
+  },
+  {
+   "id": "I-pt-2",
+   "language": "pt",
+   "path": "Alder Works Brasil/Reclamações/Paletes.pdf",
+   "text": "Duas paletes chegaram com os bidões amolgados e um deles a verter. O motorista assinou a guia com reserva. Pedimos fotografias ao cliente e abrimos uma reclamação junto da transportadora."
+  },
+  {
+   "id": "I-es-1",
+   "language": "es",
+   "path": "Alder Works Chile/Reclamaciones/Cinta.docx",
+   "text": "La mina informa de que el supresor ya no controla el polvo en la cinta transportadora desde que cambiaron el mineral. Piden una visita técnica urgente y amenazan con probar el producto de un competidor."
+  },
+  {
+   "id": "I-es-2",
+   "language": "es",
+   "path": "Alder Works Chile/Reclamaciones/Tarifa.pdf",
+   "text": "El cliente devolvió la factura porque el precio no coincidía con la oferta firmada: se le cobró la tarifa antigua. Hay que emitir un abono y una factura nueva con el precio pactado."
+  },
+  {
+   "id": "J-en-1",
+   "language": "en",
+   "path": "Alder Works UK/Training/Depot course.docx",
+   "text": "All warehouse staff who drive the forklift must renew their certificate every three years. The next course is on 12 and 13 June at the depot, and the trainer needs a list of names a week before."
+  },
+  {
+   "id": "J-en-2",
+   "language": "en",
+   "path": "Alder Works UK/Training/Night shift.pdf",
+   "text": "Two more first aiders are needed on the night shift. The one day course covers bleeding, burns from chemicals, and the use of the defibrillator that hangs by the canteen door."
+  },
+  {
+   "id": "J-pt-1",
+   "language": "pt",
+   "path": "Alder Works Brasil/Formação/Quinta-feira.pdf",
+   "text": "O simulacro de incêndio realiza-se na quinta-feira às dez horas. Ao ouvir o alarme, todos saem pelas escadas, sem usar o elevador, e reúnem-se no ponto de encontro do parque de estacionamento."
+  },
+  {
+   "id": "J-pt-2",
+   "language": "pt",
+   "path": "Alder Works Brasil/Formação/Línguas.docx",
+   "text": "A empresa paga um curso de inglês de sessenta horas aos colaboradores do serviço de apoio ao cliente. As aulas são à terça e à quinta ao fim da tarde, e é exigida uma presença mínima de oitenta por cento."
+  },
+  {
+   "id": "J-es-1",
+   "language": "es",
+   "path": "Alder Works Chile/Formación/Personal nuevo.pdf",
+   "text": "El curso sobre manipulación de productos químicos es obligatorio para el personal nuevo de producción. Trata el etiquetado, los equipos de protección y qué hacer en caso de derrame."
+  },
+  {
+   "id": "J-es-2",
+   "language": "es",
+   "path": "Alder Works Chile/Formación/Jefes de turno.docx",
+   "text": "Los jefes de turno asistirán a un taller de dos días sobre cómo dirigir equipos y resolver conflictos. Se celebra fuera de la fábrica, en un hotel rural, y la asistencia cuenta como tiempo de trabajo."
+  },
+  {
+   "id": "K-en-1",
+   "language": "en",
+   "path": "Alder Works UK/Marketing/October launch.docx",
+   "text": "The new website goes live on 1 October. The agency still needs the product photographs and the text of the case studies. The old addresses will forward to the new pages for a year."
+  },
+  {
+   "id": "K-en-2",
+   "language": "en",
+   "path": "Alder Works UK/Marketing/Dustlock.pdf",
+   "text": "The trade mark Dustlock was registered in class 1 for the United Kingdom, registration number UK00003771542. An opposition by a Dutch company was withdrawn after we limited the list of goods."
+  },
+  {
+   "id": "K-pt-1",
+   "language": "pt",
+   "path": "Alder Works Brasil/Marketing/Estradas.pdf",
+   "text": "O novo folheto do produto para estradas não pavimentadas será impresso em português e em espanhol, dois mil exemplares de cada. A gráfica entrega em dez dias úteis depois de aprovada a prova de cor."
+  },
+  {
+   "id": "K-pt-2",
+   "language": "pt",
+   "path": "Alder Works Brasil/Marketing/Página da empresa.docx",
+   "text": "A partir de setembro publicamos duas vezes por semana na página da empresa, alternando casos de clientes com notícias do laboratório. Os comentários negativos nunca são apagados: responde-se com educação e factos."
+  },
+  {
+   "id": "K-es-1",
+   "language": "es",
+   "path": "Alder Works Chile/Marketing/Minería.docx",
+   "text": "El seminario en línea sobre control de polvo en minería reunió a ciento treinta asistentes de siete países. La grabación se enviará a todos los inscritos junto con una encuesta de satisfacción."
+  },
+  {
+   "id": "K-es-2",
+   "language": "es",
+   "path": "Alder Works Chile/Marketing/Imagen.pdf",
+   "text": "El nuevo logotipo sustituye al antiguo en etiquetas, fichas técnicas y vehículos antes de fin de año. Las existencias de envases con el diseño anterior se usarán hasta agotarlas."
+  },
+  {
+   "id": "L-en-1",
+   "language": "en",
+   "path": "Alder Works UK/Plant/Vessel offer.pdf",
+   "text": "Thackley Engineering quoted forty-two thousand pounds for a stainless steel mixing vessel of five thousand litres with a top-mounted stirrer, quotation Q-88213. Delivery is fourteen weeks from the order, installation not included."
+  },
+  {
+   "id": "L-en-2",
+   "language": "en",
+   "path": "Alder Works UK/Plant/Line two.docx",
+   "text": "The transfer pump on line two broke down again on Sunday night: the seal leaked and the motor overheated. Maintenance fitted the spare pump and ordered a new seal kit, part number SK-2290."
+  },
+  {
+   "id": "L-pt-1",
+   "language": "pt",
+   "path": "Alder Works Brasil/Fábrica/Enchimento.pdf",
+   "text": "A balança da zona de enchimento foi calibrada pelo laboratório acreditado e está dentro da tolerância. O certificado é válido por um ano e fica arquivado na pasta da qualidade."
+  },
+  {
+   "id": "L-pt-2",
+   "language": "pt",
+   "path": "Alder Works Brasil/Fábrica/Compressor.docx",
+   "text": "O contrato de manutenção do compressor inclui duas visitas por ano, com mudança de óleo e de filtros. As avarias fora das visitas são faturadas à hora, com deslocação."
+  },
+  {
+   "id": "L-es-1",
+   "language": "es",
+   "path": "Alder Works Chile/Planta/Caldera.pdf",
+   "text": "La inspección oficial de la caldera de vapor es obligatoria cada cinco años. El técnico comprobará las válvulas de seguridad y el espesor de las paredes; la planta debe parar dos días."
+  },
+  {
+   "id": "L-es-2",
+   "language": "es",
+   "path": "Alder Works Chile/Planta/Envasado.docx",
+   "text": "La nueva máquina de llenado permite envasar bidones de doscientos litros y contenedores de mil con el mismo cabezal. El proveedor formará a los operarios durante la puesta en marcha."
+  },
+  {
+   "id": "T-1",
+   "language": "en",
+   "path": "Alder Works UK/Insurance/Company cars.pdf",
+   "text": "Policy HL-208813 with Wexcombe Mutual covers the company cars and is paid monthly by direct debit."
+  },
+  {
+   "id": "T-2",
+   "language": "en",
+   "path": "Alder Works UK/Plant/Laboratory spares.docx",
+   "text": "Seal kit SK-2209 fits the dosing pumps in the laboratory and is kept in cupboard four."
+  },
+  {
+   "id": "T-3",
+   "language": "en",
+   "path": "Alder Works UK/Sales/Price list request.docx",
+   "text": "Maren Holbrook from the purchasing department of Pellow Aggregates asked for the current price list and the technical sheets."
+  },
+  {
+   "id": "T-4",
+   "language": "pt",
+   "path": "Alder Works Brasil/Seguros/Acidentes.pdf",
+   "text": "A apólice SG-55120 cobre os acidentes de trabalho do pessoal da fábrica e renova-se em janeiro."
+  },
+  {
+   "id": "T-5",
+   "language": "es",
+   "path": "Alder Works Chile/Planta/Depósito.pdf",
+   "text": "La oferta Q-88231 de Thackley Engineering corresponde a un depósito de almacenamiento de diez mil litros."
+  },
+  {
+   "id": "T-6",
+   "language": "en",
+   "path": "Alder Works UK/Patents/Competitor filing.pdf",
+   "text": "Application EP4118920 concerns a foaming agent for flotation and was filed by a competitor in Finland."
+  }
+ ],
+ "long": [
+  {
+   "id": "Long-en",
+   "language": "en",
+   "path": "Alder Works UK/Board/Minutes February.docx",
+   "text": "The office moves to the second floor of Quay House in the last week of February. Each person packs their own desk into the crates provided; the movers take furniture and computers over the weekend."
+  },
+  {
+   "id": "Long-pt",
+   "language": "pt",
+   "path": "Alder Works Brasil/Direção/Ata de junho.docx",
+   "text": "A fábrica fecha para férias nas duas primeiras semanas de agosto. As encomendas a entregar nesse período têm de ser produzidas até ao fim de julho, e a portaria mantém um vigilante durante o fecho."
+  },
+  {
+   "id": "Long-es",
+   "language": "es",
+   "path": "Alder Works Chile/Dirección/Acta de enero.docx",
+   "text": "El comedor de la planta cambia de empresa de catering en marzo. Habrá un menú vegetariano todos los días y el precio para el personal se mantiene en cuatro euros."
+  }
+ ],
+ "filler": {
+  "names": [
+   "Alder Works",
+   "Birch Labs",
+   "Cedar Freight",
+   "Dunmore Mills",
+   "Elm Street Partners",
+   "Fairholt Minerals",
+   "Garnet Supply",
+   "Hollin Brothers"
+  ],
+  "en": [
+   "The supply agreement with {a} runs until the end of the year and renews itself unless one side gives notice in writing three months before.",
+   "Invoice {n} from {a} was paid late because the delivery note did not match the quantity on the purchase order.",
+   "Our solicitors advised that the limitation of liability in clause {k} would not hold if the damage was caused deliberately.",
+   "The laboratory report shows that batch {n} stayed within the agreed limits for moisture and particle size.",
+   "At the meeting {a} asked for a price reduction of {k} per cent in exchange for a longer commitment.",
+   "The shipment left the warehouse on Tuesday and is expected at the port within {k} days, weather permitting.",
+   "Please find attached the signed minutes of the board, together with the budget approved for the coming quarter.",
+   "The landlord has agreed to repair the roof before winter, and the rent stays unchanged for another {k} months.",
+   "We have not yet received an answer from {a} to our letter of claim, and the deadline expires next Friday.",
+   "The safety data sheet for product {n} must be revised, because the classification of one ingredient has changed.",
+   "The bank confirmed the transfer, but the amount credited was lower than expected because of the exchange rate.",
+   "The trial at the customer's plant reduced dust by about {k} per cent compared with the product they use today."
+  ],
+  "pt": [
+   "O contrato de fornecimento com a {a} termina no fim do ano e renova-se automaticamente, salvo aviso por escrito com três meses de antecedência.",
+   "A fatura {n} da {a} foi paga com atraso porque a guia de remessa não coincidia com a quantidade da ordem de compra.",
+   "Os nossos advogados entendem que a limitação de responsabilidade da cláusula {k} não se aplica se o dano for causado de propósito.",
+   "O relatório do laboratório mostra que o lote {n} ficou dentro dos limites acordados de humidade e de tamanho de partícula.",
+   "Na reunião, a {a} pediu uma redução de preço de {k} por cento em troca de um compromisso mais longo.",
+   "A carga saiu do armazém na terça-feira e deve chegar ao porto dentro de {k} dias, se o tempo permitir.",
+   "Segue em anexo a ata assinada do conselho, juntamente com o orçamento aprovado para o próximo trimestre.",
+   "O senhorio aceitou reparar o telhado antes do inverno, e a renda mantém-se igual por mais {k} meses.",
+   "Ainda não recebemos resposta da {a} à nossa carta de reclamação, e o prazo termina na próxima sexta-feira.",
+   "A ficha de dados de segurança do produto {n} tem de ser revista, porque a classificação de um ingrediente mudou.",
+   "O banco confirmou a transferência, mas o valor creditado foi inferior ao esperado por causa da taxa de câmbio.",
+   "O ensaio na fábrica do cliente reduziu a poeira em cerca de {k} por cento em comparação com o produto usado hoje."
+  ],
+  "es": [
+   "El contrato de suministro con {a} vence a fin de año y se renueva solo, salvo aviso por escrito con tres meses de antelación.",
+   "La factura {n} de {a} se pagó con retraso porque el albarán no coincidía con la cantidad de la orden de compra.",
+   "Nuestros abogados opinan que la limitación de responsabilidad de la cláusula {k} no vale si el daño se causó a propósito.",
+   "El informe del laboratorio muestra que el lote {n} se mantuvo dentro de los límites acordados de humedad y tamaño de partícula.",
+   "En la reunión, {a} pidió una rebaja de precio del {k} por ciento a cambio de un compromiso más largo.",
+   "El envío salió del almacén el martes y se espera en el puerto dentro de {k} días, si el tiempo lo permite.",
+   "Adjuntamos el acta firmada del consejo, junto con el presupuesto aprobado para el próximo trimestre.",
+   "El propietario aceptó reparar el tejado antes del invierno, y el alquiler sigue igual durante otros {k} meses.",
+   "Todavía no hemos recibido respuesta de {a} a nuestra carta de reclamación, y el plazo vence el próximo viernes.",
+   "La ficha de datos de seguridad del producto {n} debe revisarse, porque cambió la clasificación de un ingrediente.",
+   "El banco confirmó la transferencia, pero el importe abonado fue menor de lo esperado por el tipo de cambio.",
+   "La prueba en la planta del cliente redujo el polvo en cerca del {k} por ciento frente al producto que usan hoy."
+  ]
+ },
+ "questions": [
+  {
+   "kind": "the same words",
+   "language": "en",
+   "question": "annual leave carry over",
+   "right": [
+    "A-en-2"
+   ]
+  },
+  {
+   "kind": "the same words",
+   "language": "en",
+   "question": "forklift certificate renew",
+   "right": [
+    "J-en-1"
+   ]
+  },
+  {
+   "kind": "the same words",
+   "language": "pt",
+   "question": "revisão salarial três por cento",
+   "right": [
+    "A-pt-2"
+   ]
+  },
+  {
+   "kind": "the same words",
+   "language": "pt",
+   "question": "simulacro de incêndio alarme",
+   "right": [
+    "J-pt-1"
+   ]
+  },
+  {
+   "kind": "the same words",
+   "language": "es",
+   "question": "horas extraordinarias recargo",
+   "right": [
+    "A-es-2"
+   ]
+  },
+  {
+   "kind": "the same words",
+   "language": "es",
+   "question": "máquina de llenado de bidones",
+   "right": [
+    "L-es-2"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "en",
+   "question": "How long before quitting does she have to tell the firm?",
+   "right": [
+    "A-en-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "en",
+   "question": "Will we get money back for the goods ruined when the warehouse was under water?",
+   "right": [
+    "B-en-2"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "en",
+   "question": "Do we keep copies of our data somewhere outside the building?",
+   "right": [
+    "E-en-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "en",
+   "question": "Why could nobody write to us for half a day?",
+   "right": [
+    "E-en-2"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "en",
+   "question": "What can we do when the vehicle rental agreement runs out?",
+   "right": [
+    "H-en-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "en",
+   "question": "Who is allowed to operate the lifting trucks?",
+   "right": [
+    "J-en-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "en",
+   "question": "Can I get behind the wheel after seeing the optician?",
+   "right": [
+    "G-en-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "en",
+   "question": "When are we relocating to the new premises?",
+   "right": [
+    "Long-en"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "pt",
+   "question": "Quanto tempo dura a fase de teste de um trabalhador recém-contratado?",
+   "right": [
+    "A-pt-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "pt",
+   "question": "Posso ligar a bateria do meu veículo à corrente no estacionamento do condomínio?",
+   "right": [
+    "H-pt-2"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "pt",
+   "question": "Fui apanhado pelo radar a conduzir depressa demais, quanto tenho de pagar?",
+   "right": [
+    "H-pt-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "pt",
+   "question": "Regras para criar senhas seguras",
+   "right": [
+    "E-pt-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "pt",
+   "question": "Quando é que a unidade de produção encerra no verão?",
+   "right": [
+    "Long-pt"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "es",
+   "question": "¿Cuántas jornadas puedo hacer a distancia?",
+   "right": [
+    "A-es-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "es",
+   "question": "Nos llegó un mensaje fraudulento que simulaba ser de la entidad financiera",
+   "right": [
+    "E-es-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "es",
+   "question": "¿Cuándo toca revisar el equipo que produce calor para el proceso?",
+   "right": [
+    "L-es-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "es",
+   "question": "Las ruedas del vehículo están gastadas",
+   "right": [
+    "H-es-2"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "es",
+   "question": "¿Quién sirve ahora los almuerzos a los trabajadores?",
+   "right": [
+    "Long-es"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "wisdom tooth removal",
+   "right": [
+    "G-pt-1"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "the customer says the product foams too much",
+   "right": [
+    "I-pt-1"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "tax withheld on licence payments to the British company",
+   "right": [
+    "F-pt-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "yearly fees to keep the patent alive",
+   "right": [
+    "C-pt-1"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "the lorry arrived with dented and leaking drums",
+   "right": [
+    "I-pt-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "working from home",
+   "right": [
+    "A-es-1"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "fake email asking for bank passwords",
+   "right": [
+    "E-es-1"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "tax audit of the company",
+   "right": [
+    "F-es-1"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "the tyres must be replaced before winter",
+   "right": [
+    "H-es-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "who owns what the staff invent",
+   "right": [
+    "C-es-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "pt",
+   "question": "cópias de segurança do servidor",
+   "right": [
+    "E-en-1"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "pt",
+   "question": "prazo para entregar a declaração do IVA",
+   "right": [
+    "F-en-1"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "es",
+   "question": "fisioterapia después de la operación de rodilla",
+   "right": [
+    "G-en-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "es",
+   "question": "curso de primeros auxilios para el turno de noche",
+   "right": [
+    "J-en-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "pt",
+   "question": "seguro de transporte de mercadorias",
+   "right": [
+    "B-es-1"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "es",
+   "question": "gastos de viaje y comprobantes",
+   "right": [
+    "D-pt-1"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "en",
+   "question": "HL-208831",
+   "right": [
+    "B-en-1"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "en",
+   "question": "SK-2290",
+   "right": [
+    "L-en-2"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "en",
+   "question": "Maren Holloway",
+   "right": [
+    "A-en-1"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "pt",
+   "question": "SG-55210",
+   "right": [
+    "B-pt-1"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "en",
+   "question": "Q-88213",
+   "right": [
+    "L-en-1"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "en",
+   "question": "EP4118902",
+   "right": [
+    "C-en-1"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "en",
+   "question": "Wexcombe Mutual liability",
+   "right": [
+    "B-en-1"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "en",
+   "question": "flight LX 318",
+   "right": [
+    "D-en-1"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "en",
+   "question": "Dustlock",
+   "right": [
+    "K-en-2"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "en",
+   "question": "Hotel Sternen",
+   "right": [
+    "D-en-1"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "en",
+   "question": "form HR-7",
+   "right": [
+    "A-en-2"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "es",
+   "question": "póliza TM-31876",
+   "right": [
+    "B-es-1"
+   ]
+  },
+  {
+   "kind": "nothing there",
+   "language": "en",
+   "question": "recipe for sourdough bread",
+   "right": []
+  },
+  {
+   "kind": "nothing there",
+   "language": "en",
+   "question": "who won the football match on Saturday",
+   "right": []
+  },
+  {
+   "kind": "nothing there",
+   "language": "pt",
+   "question": "convite para o casamento da prima",
+   "right": []
+  },
+  {
+   "kind": "nothing there",
+   "language": "es",
+   "question": "clases de violín para niños",
+   "right": []
+  },
+  {
+   "kind": "nothing there",
+   "language": "en",
+   "question": "ZX-99417",
+   "right": []
+  },
+  {
+   "kind": "nothing there",
+   "language": "en",
+   "question": "Oswin Tarrant",
+   "right": []
+  }
+ ],
+ "kept_aside_about": "A second set of questions, written on 27 November 2026 after the rule for merging the two lists was settled on the first set, and asked once. The rule was not changed after it.",
+ "kept_aside": [
+  {
+   "kind": "other words",
+   "language": "en",
+   "question": "A buyer reports that our product reeks and looks different from normal",
+   "right": [
+    "I-en-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "en",
+   "question": "Why was the delivery vehicle not allowed on the road after its yearly check?",
+   "right": [
+    "H-en-2"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "en",
+   "question": "How much will the state give back for our laboratory work?",
+   "right": [
+    "F-en-2"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "en",
+   "question": "When does the new internet presence start?",
+   "right": [
+    "K-en-1"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "pt",
+   "question": "O que disse a doutora sobre a gordura no meu sangue?",
+   "right": [
+    "G-pt-2"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "pt",
+   "question": "O que acontece aos computadores velhos da empresa?",
+   "right": [
+    "E-pt-2"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "pt",
+   "question": "Quem repara a máquina de ar comprimido quando ela avaria?",
+   "right": [
+    "L-pt-2"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "es",
+   "question": "¿A qué plantas y bichos reacciona mi cuerpo?",
+   "right": [
+    "G-es-2"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "es",
+   "question": "¿Por qué dejamos a la aseguradora del inmueble?",
+   "right": [
+    "B-es-2"
+   ]
+  },
+  {
+   "kind": "other words",
+   "language": "es",
+   "question": "formación de mandos sobre gestión de personas",
+   "right": [
+    "J-es-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "car accident in the car park reported to the insurer",
+   "right": [
+    "B-pt-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "our booth at the mining exhibition",
+   "right": [
+    "D-pt-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "how often do we post on social media",
+   "right": [
+    "K-pt-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "where can I get my flu shot",
+   "right": [
+    "G-es-1"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "the customer was billed at the old price",
+   "right": [
+    "I-es-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "en",
+   "question": "replacing the old company emblem on the packaging",
+   "right": [
+    "K-es-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "pt",
+   "question": "em que países devemos pedir a proteção da invenção",
+   "right": [
+    "C-en-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "pt",
+   "question": "o cliente pede compensação pelo atraso na entrega",
+   "right": [
+    "I-en-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "es",
+   "question": "¿hace falta visado para viajar a Brasil?",
+   "right": [
+    "D-en-2"
+   ]
+  },
+  {
+   "kind": "another language",
+   "language": "es",
+   "question": "calibración de la báscula",
+   "right": [
+    "L-pt-1"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "pt",
+   "question": "Belo Horizonte",
+   "right": [
+    "D-pt-2"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "es",
+   "question": "Antofagasta",
+   "right": [
+    "D-es-1"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "es",
+   "question": "Bilbao",
+   "right": [
+    "D-es-2"
+   ]
+  },
+  {
+   "kind": "a name or a code",
+   "language": "en",
+   "question": "Quay House",
+   "right": [
+    "Long-en"
+   ]
+  }
+ ],
+ "sheets": [
+  {
+   "id": "S-1",
+   "language": "en",
+   "path": "Alder Works UK/Sales/Prices",
+   "head": "Product | Pack | Price per tonne GBP | Valid from",
+   "rows": [
+    "Binder 40 | Drum 200 l | 1240.00 | 01.01",
+    "Binder 40 | IBC 1000 l | 1180.00 | 01.01",
+    "Binder 60 | Drum 200 l | 1415.50 | 01.01",
+    "Binder 60 | IBC 1000 l | 1350.00 | 01.01",
+    "Foam aid 12 | Can 25 l | 2890.00 | 01.03",
+    "Foam aid 12 | Drum 200 l | 2710.00 | 01.03",
+    "Road mix 5 | Bulk | 640.00 | 01.02",
+    "Road mix 7 | Bulk | 695.00 | 01.02"
+   ],
+   "question": "how much do we charge for our goods"
+  },
+  {
+   "id": "S-2",
+   "language": "en",
+   "path": "Alder Works UK/Warehouse/Count",
+   "head": "Item | Bay | Quantity on hand | Reorder at",
+   "rows": [
+    "Binder 40 drum | A1 | 148 | 60",
+    "Binder 60 drum | A2 | 37 | 40",
+    "Foam aid 12 can | B4 | 212 | 100",
+    "Empty IBC | Yard | 55 | 20",
+    "Pallets | Yard | 310 | 150",
+    "Stretch film roll | C2 | 18 | 12",
+    "Labels 100 x 150 | C3 | 9000 | 4000",
+    "Drum seals | C3 | 2600 | 1000"
+   ],
+   "question": "what do we still have in store"
+  },
+  {
+   "id": "S-3",
+   "language": "en",
+   "path": "Alder Works UK/People/Monthly run",
+   "head": "Employee number | Gross | Tax | Pension | Net",
+   "rows": [
+    "1004 | 3916.67 | 598.20 | 195.83 | 2811.42",
+    "1007 | 2850.00 | 372.10 | 142.50 | 2104.18",
+    "1011 | 5208.33 | 1012.45 | 260.42 | 3488.90",
+    "1015 | 2333.33 | 268.75 | 116.67 | 1780.21",
+    "1019 | 3125.00 | 431.60 | 156.25 | 2281.07",
+    "1022 | 2600.00 | 322.00 | 130.00 | 1942.36",
+    "1026 | 4166.67 | 702.30 | 208.33 | 2955.14",
+    "1031 | 2291.67 | 260.40 | 114.58 | 1752.80"
+   ],
+   "question": "what does each member of staff take home"
+  },
+  {
+   "id": "S-4",
+   "language": "pt",
+   "path": "Alder Works Brasil/Viaturas/Registo",
+   "head": "Data | Origem | Destino | Quilómetros",
+   "rows": [
+    "03.02 | Contagem | Itabira | 112",
+    "04.02 | Itabira | Contagem | 112",
+    "09.02 | Contagem | Ouro Preto | 98",
+    "09.02 | Ouro Preto | Mariana | 14",
+    "10.02 | Mariana | Contagem | 119",
+    "17.02 | Contagem | Sete Lagoas | 71",
+    "17.02 | Sete Lagoas | Contagem | 71",
+    "24.02 | Contagem | Congonhas | 84"
+   ],
+   "question": "que distâncias percorreu o carro da empresa"
+  },
+  {
+   "id": "S-5",
+   "language": "es",
+   "path": "Alder Works Chile/Finanzas/Partidas",
+   "head": "Partida | Presupuesto | Gastado | Diferencia",
+   "rows": [
+    "Viajes | 24000 | 17350 | 6650",
+    "Ferias | 18000 | 18900 | -900",
+    "Laboratorio | 52000 | 31420 | 20580",
+    "Mantenimiento | 40000 | 36110 | 3890",
+    "Formación | 9000 | 2700 | 6300",
+    "Vehículos | 15000 | 11240 | 3760",
+    "Seguros | 21000 | 21000 | 0",
+    "Sistemas | 12500 | 9980 | 2520"
+   ],
+   "question": "cuánto dinero queda disponible este año"
+  },
+  {
+   "id": "S-6",
+   "language": "en",
+   "path": "Alder Works UK/Sales/Accounts",
+   "head": "Customer | Country | Contact | Last order",
+   "rows": [
+    "Pellow Aggregates | United Kingdom | M. Holbrook | 14.03",
+    "Norvik Stone | Norway | A. Lund | 02.03",
+    "Serra Azul Mineração | Brazil | R. Pacheco | 27.02",
+    "Cantera del Sur | Chile | P. Rojas | 21.02",
+    "Havel Kies | Germany | T. Brandt | 11.02",
+    "Minas do Vale | Portugal | S. Antunes | 30.01",
+    "Karst Quarries | Ireland | D. Nolan | 19.01",
+    "Roca Fuerte | Spain | L. Vidal | 08.01"
+   ],
+   "question": "who buys from us and where are they"
+  }
+ ],
+ "many_about": "Words that stand in many texts. Added in 0.1.16, after a check showed that the set could not see what happens to a word that stands in many documents: in the 78 texts a name or a code stands in one or two. The test builds 24 made-up texts for each word here. Each is twelve filler sentences with the one sentence that carries the word in their middle, so the word stands once in a long text, as a name does in a real document (for a name or a code 8 texts in each language; for an ordinary word 24 in English). For an ordinary word it builds 12 texts more that say the same in the other two languages and do not hold the word. \"shaped\" is true for the words that were looked at while the rule for merging the two lists was changed, and false for the words kept aside. The rule that was put in had been proposed before any of these words was written. The words kept aside were asked before the change as well, to have their figures from before, and none of them shaped the rule: all three showed ten of ten both before and after.",
+ "many": [
+  {
+   "word": "Brackenholt",
+   "what": "a name",
+   "shaped": true,
+   "with": {
+    "en": "This note concerns the customer Brackenholt.",
+    "pt": "Esta nota diz respeito ao cliente Brackenholt.",
+    "es": "Esta nota trata del cliente Brackenholt."
+   },
+   "without": {}
+  },
+  {
+   "word": "timetable",
+   "what": "an ordinary word",
+   "shaped": true,
+   "with": {
+    "en": "The new timetable was sent to everyone on Monday."
+   },
+   "without": {
+    "pt": "O novo horário foi enviado a todos na segunda-feira.",
+    "es": "El nuevo horario se envió a todos el lunes."
+   }
+  },
+  {
+   "word": "Quillmere",
+   "what": "a name",
+   "shaped": false,
+   "with": {
+    "en": "The supplier Quillmere has written to us again.",
+    "pt": "O fornecedor Quillmere voltou a escrever-nos.",
+    "es": "El proveedor Quillmere nos ha escrito otra vez."
+   },
+   "without": {}
+  },
+  {
+   "word": "TK-5520",
+   "what": "a code",
+   "shaped": false,
+   "with": {
+    "en": "The part TK-5520 was ordered again.",
+    "pt": "A peça TK-5520 foi encomendada de novo.",
+    "es": "La pieza TK-5520 se pidió de nuevo."
+   },
+   "without": {}
+  },
+  {
+   "word": "warranty",
+   "what": "an ordinary word",
+   "shaped": false,
+   "with": {
+    "en": "The warranty on the machine runs for two more years."
+   },
+   "without": {
+    "pt": "A garantia da máquina dura mais dois anos.",
+    "es": "La garantía de la máquina dura dos años más."
+   }
+  }
+ ]
+}

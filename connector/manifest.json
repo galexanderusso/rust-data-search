@@ -1,0 +1,88 @@
+{
+  "manifest_version": "0.3",
+  "name": "rust-data-search",
+  "display_name": "Rust Data Search",
+  "version": "0.2.4",
+  "description": "Explore your Tresorit documents, your Mac Mail and your Box files together: one ranked list across them, by words or by meaning. Read only.",
+  "long_description": "A local, read-only search engine for this Mac. It gives Claude one ranked list across the documents that Tresorit Files has read, the mail that Mail Files has read, and the Box files that its own reader of Box files has read in Box Drive (all of it, or only the folders named below), found by words or by meaning. It never opens Tresorit or Mail itself and never returns a whole text: each result carries a short excerpt and the exact call to read the item through Tresorit Files, Mail Files or the Box connector. It makes no network connections, and its index, its log and its model stay on this Mac's own disk. This build searches by words and by meaning: Tresorit documents, mail once Mail Files provides its hand-over table, and Box Drive, all of it or only the folders named in its settings.",
+  "author": {
+    "name": "Gustavo Alexander-Russo"
+  },
+  "license": "MIT",
+  "icon": "icon.png",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/rust-data-search",
+    "mcp_config": {
+      "command": "${__dirname}/server/rust-data-search",
+      "args": [],
+      "env": {
+        "DATASEARCH_DATA_DIR": "${user_config.data_folder}",
+        "DATASEARCH_TRESORIT_DATA_DIR": "${user_config.tresorit_data_folder}",
+        "DATASEARCH_MAIL_DATA_DIR": "${user_config.mail_data_folder}",
+        "DATASEARCH_MEANING": "${user_config.meaning}",
+        "DATASEARCH_BOX_FOLDERS": "${user_config.box_folders}",
+        "DATASEARCH_BOX_NOT_INDEXED": "${user_config.box_not_indexed}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "datasearch_explore",
+      "description": "Explore Tresorit documents, Mail and Box files together: one ranked list, by words or by meaning"
+    },
+    {
+      "name": "datasearch_status",
+      "description": "Show what the engine covers, as of when, and its state on this Mac"
+    },
+    {
+      "name": "datasearch_access_log",
+      "description": "Show recent lines of the engine's access log"
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin"
+    ]
+  },
+  "user_config": {
+    "data_folder": {
+      "type": "directory",
+      "title": "Engine folder",
+      "description": "Where the index, the access log and the model are kept. Leave empty for a folder named RustDataSearch in your home folder. It must be on this Mac's own disk: not in iCloud, not in Tresorit, not in another synced folder, and not under Documents or Desktop, which iCloud can sync.",
+      "required": false
+    },
+    "tresorit_data_folder": {
+      "type": "directory",
+      "title": "Data folder of Tresorit Files",
+      "description": "Where the Tresorit Files connector keeps its own data on this Mac. The engine reads the search index inside it and never writes there. Leave empty if Tresorit Files uses its usual folder, named TresoritConnector in your home folder.",
+      "required": false
+    },
+    "mail_data_folder": {
+      "type": "directory",
+      "title": "Data folder of Mail Files",
+      "description": "Where the Mail Files connector keeps its own data on this Mac. The engine takes a copy of the search index inside it into its own folder and reads the copy; it never writes there. Leave empty if Mail Files uses its usual folder, named MailFilesConnector in your home folder.",
+      "required": false
+    },
+    "meaning": {
+      "type": "boolean",
+      "title": "Search by meaning",
+      "description": "When on, the engine puts the texts through a model that runs on this Mac, so that a search also finds texts that say the same thing in other words or in another language. The model is not in the installer. Its folder, multilingual-e5-base with three files, is copied once by hand into the folder named model inside the engine folder: the engine never fetches it, and checks each file by its fingerprint before use. Switched off, or without the model, the engine works fully on words.",
+      "default": true,
+      "required": false
+    },
+    "box_folders": {
+      "type": "string",
+      "title": "Box folders to take",
+      "description": "The folders of Box Drive whose files the engine reads and searches, by their names at the top of Box Drive, separated by a semicolon (;), for example: Projects; Clients/Contracts. Nothing outside them is then read. Leave empty to read all of Box Drive: every folder, and the files at its top. Type none to read nothing of Box: Box files taken in before then leave the engine at its next look, with the reader's own copies of their texts.",
+      "required": false
+    },
+    "box_not_indexed": {
+      "type": "string",
+      "title": "Box folders not to index",
+      "description": "Folders of Box Drive that are never read nor searched, given from the top of Box Drive and separated by a semicolon (;), for example: Clients/Contracts/Drafts. They are kept out whether folders to take are named or not. A folder added here later is taken out of the engine at its next look, with everything held of it. Leave empty to keep nothing out.",
+      "default": "",
+      "required": false
+    }
+  }
+}
