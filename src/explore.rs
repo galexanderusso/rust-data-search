@@ -226,9 +226,10 @@ fn question_row(engine: &Engine, data: &std::path::Path, query: &str) -> Result<
 const MOST_RESULTS: usize = 50;
 const NOT_PROOF: &str = "This is a ranked list from an index that lags behind. It cannot show that something does not exist.";
 const CONFIRM: &str = "Nothing found here is never proof. Confirm with the exact search of the connector: tresorit_search_contents for documents, mail_search for mail.";
-/// The same, where a folder of Box is named in the settings: then Box is named too. Without one the wording is
-/// the wording of 0.1.19.
-const CONFIRM_BOX: &str = "Nothing found here is never proof. Confirm with the exact search of the connector: tresorit_search_contents for documents, mail_search for mail, search_files_keyword of the Box connector for Box.";
+/// Said after any of the exact searches, where Box is covered or named: then Box is named too. Without it the
+/// wording is the wording of 0.1.19. Mac Files (from 1.1.0) reads in Box Drive and finds by name, but does not
+/// search inside files (0.2.5).
+const BOX_EXACT: &str = "For Box, Mac Files has no search inside files: look for the file by its name with macfiles_find (in: \"Box Drive\") and read it. Where the Box connector is connected, its search_files_keyword is the exact search.";
 
 pub fn explore(engine: &Engine, args: &Value) -> Reply {
     let refusal = |text: String| Reply { text, is_error: true };
@@ -428,7 +429,7 @@ pub fn explore(engine: &Engine, args: &Value) -> Reply {
             _ => "neither Tresorit documents nor mail are covered at this moment",
         };
         engine.log.log("REFUSED", EXPLORE, &format!("\"{}\"; {}; nothing was searched: {}", query, filters.shown, why));
-        return refusal(format!("Nothing was searched for \"{}\": {}.\n{}\nThis is not an answer to the question. Use the exact search of the connector instead: tresorit_search_contents for documents, mail_search for mail{}.", query, why, cover_line, if box_named { ", search_files_keyword of the Box connector for Box" } else { "" }));
+        return refusal(format!("Nothing was searched for \"{}\": {}.\n{}\nThis is not an answer to the question. Use the exact search of the connector instead: tresorit_search_contents for documents, mail_search for mail.{}", query, why, cover_line, if box_named { format!(" {}", BOX_EXACT) } else { String::new() }));
     }
 
     // Where each text lies: the number it is known by in the index, and every place that holds it.
@@ -770,7 +771,9 @@ pub fn explore(engine: &Engine, args: &Value) -> Reply {
             }
             Place::BoxFile(path, held) => {
                 let (folder, name) = path.rsplit_once('/').unwrap_or(("", path.as_str()));
-                out.push(format!("   To read it, through the Box connector: search_files_keyword {}, take the file whose folder is \"{}\", then get_file_content with its file ID. On this Mac it lies in Box Drive, at {}.", serde_json::json!({ "query": name }), folder, path));
+                // Mac Files shows the paths of Box Drive as "Box Drive/..." and reads them from its 1.1.0 on.
+                out.push(format!("   To read it: macfiles_read {}", serde_json::json!({ "path": format!("Box Drive/{}", path) })));
+                out.push(format!("   Where Mac Files is older than 1.1.0 or not installed, through the Box connector: search_files_keyword {}, take the file whose folder is \"{}\", then get_file_content with its file ID.", serde_json::json!({ "query": name }), folder));
                 if held.recognised {
                     out.push("   Its text was read by text recognition and can contain errors: check figures, names and dates against the original.".to_string());
                 }
@@ -796,9 +799,9 @@ pub fn explore(engine: &Engine, args: &Value) -> Reply {
     out.push(String::new());
     out.push(cover_line);
     if results.is_empty() {
-        out.push(if box_named { CONFIRM_BOX } else { CONFIRM }.to_string());
+        out.push(if box_named { format!("{} {}", CONFIRM, BOX_EXACT) } else { CONFIRM.to_string() });
     } else if box_named {
-        out.push(format!("{} For exact wording, or to show that something is not there, use tresorit_search_contents, mail_search, or search_files_keyword of the Box connector.", NOT_PROOF));
+        out.push(format!("{} For exact wording, or to show that something is not there, use tresorit_search_contents or mail_search. {}", NOT_PROOF, BOX_EXACT));
     } else {
         out.push(format!("{} For exact wording, or to show that something is not there, use tresorit_search_contents or mail_search.", NOT_PROOF));
     }

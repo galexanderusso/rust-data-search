@@ -470,13 +470,13 @@ impl Intake {
             crate::progress::note_tresorit(data, record);
         }
     }
-    fn save_box(&self, record: &Record) {
-        if let Ok(json) = serde_json::to_string(record) {
-            let _ = self.save_as("box.json", json);
-        }
+    /// Says whether the record was really saved: the reader's copies are removed only then (clear_box_copies).
+    fn save_box(&self, record: &Record) -> std::io::Result<()> {
+        let saved = serde_json::to_string(record).map_err(std::io::Error::from).and_then(|json| self.save_as("box.json", json));
         if let Some(data) = self.dir.parent() {
             crate::progress::note_box(data, record);
         }
+        saved
     }
     fn save_mail(&self, record: &MailRecord) {
         if let Ok(json) = serde_json::to_string(record) {
@@ -547,7 +547,8 @@ impl Intake {
         let by_list = [&looked_t, &looked_m, &looked_b].iter().map(|l| l.as_ref().map(|l| l.dropped_by_list).unwrap_or(0)).sum::<usize>();
         let tidy_due = clean_up_due(&t, 0, now_ms(), cfg.tidy_ms);
         if looked_t.is_none() && looked_m.is_none() && looked_b.is_none() && !rebuilt && orphans.is_empty() && !tidy_due {
-            self.clear_box_copies(cfg, &b, &mut out);
+            // The record is as it was read from the disk: there was nothing to save.
+            self.clear_box_copies(cfg, &b, Ok(()), &mut out);
             return out;
         }
         let mut failure: Option<String> = None;
@@ -599,9 +600,9 @@ impl Intake {
         // The record of mail is saved first. The two cannot be saved in one piece, and a search in the instant
         // between them sees the one as new and the other as it was: that is harmless either way round.
         self.save_mail(&m);
-        self.save_box(&b);
+        let saved = self.save_box(&b);
         self.save(&t);
-        self.clear_box_copies(cfg, &b, &mut out);
+        self.clear_box_copies(cfg, &b, saved, &mut out);
         out
     }
 
@@ -611,7 +612,7 @@ impl Intake {
     /// them as they were, and the next one still needs the reader's catalog to let go of what is held. No round
     /// of the reader runs with "none" (tools.rs), so nothing writes there meanwhile. A later setting that names
     /// Box folders again has them read afresh.
-    fn clear_box_copies(&self, cfg: &Config, b: &Record, out: &mut Vec<(&'static str, Look)>) {
+    fn clear_box_copies(&self, cfg: &Config, b: &Record, saved: std::io::Result<()>, out: &mut Vec<(&'static str, Look)>) {
         if !cfg.box_let_go || !b.docs.is_empty() {
             return;
         }
@@ -620,9 +621,10 @@ impl Intake {
         if std::fs::symlink_metadata(&folder).is_err() {
             return;
         }
-        let why = match std::fs::remove_dir_all(&folder) {
-            Ok(()) => "the reader's copies of the texts were removed from the engine's folder: the setting \"Box folders to take\" says \"none\"".to_string(),
-            Err(e) => format!("the reader's copies of the texts could not be removed from the engine's folder ({}): tried again at the next look", e),
+        let why = match saved.map(|_| std::fs::remove_dir_all(&folder)) {
+            Err(e) => format!("the reader's copies of the texts are kept for now: the engine's record of Box could not be saved ({}): tried again at the next look", e),
+            Ok(Ok(())) => "the reader's copies of the texts were removed from the engine's folder: the setting \"Box folders to take\" says \"none\"".to_string(),
+            Ok(Err(e)) => format!("the reader's copies of the texts could not be removed from the engine's folder ({}): tried again at the next look", e),
         };
         out.push(("Box", Look { when: crate::log::stamp(), when_ms: crate::progress::now_ms(), state: "cleared".to_string(), why, ..Default::default() }));
     }
@@ -727,7 +729,7 @@ impl Intake {
                         // Progress is saved as it goes and shown in the status report.
                         record.last = Some(Look { under_way: true, seen: String::new(), ..look.clone() });
                         if source.boxed {
-                            self.save_box(record);
+                            let _ = self.save_box(record);
                         } else {
                             self.save(record);
                         }

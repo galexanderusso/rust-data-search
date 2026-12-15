@@ -468,7 +468,7 @@ fn try_box(cfg: &Config, sandbox: &Path, checks: &mut Checks) -> Result<(), Stri
     checks.add("what the reader wrote is taken in: a plain text, and a made-up scan read by text recognition", held == [BOX_NOTE, BOX_SCAN_PATH] && b.docs.get(BOX_SCAN_PATH).map(|h| h.recognised).unwrap_or(false), format!("held: {:?}", held));
     checks.add("nothing of a folder on the Box list, nor of a folder not taken, nor at the top of Box Drive, is read or kept", !on_disk(&data, "teaselmoor6618") && !on_disk(&data, "burnetvale2754") && !on_disk(&data, "ptarmiganrise4471"), "a made-up word of a folder not taken, or kept out, is in the engine's files".to_string());
     let (reply, shown) = search(&trial, json!({ "query": "lapwingrill3307" }));
-    checks.add("a word finds the Box file that holds it, with the way to open it through the Box connector", shown == [format!("Box: {}", BOX_NOTE)] && reply.contains("search_files_keyword"), reply.clone());
+    checks.add("a word finds the Box file that holds it, with the way to open it through Mac Files, and else through the Box connector", shown == [format!("Box: {}", BOX_NOTE)] && reply.contains(&format!("macfiles_read {{\"path\":\"Box Drive/{}\"}}", BOX_NOTE)) && reply.contains("search_files_keyword"), reply.clone());
     let (reply, shown) = search(&trial, json!({ "query": "sandpiper 5172" }));
     checks.add("a word of the made-up scan is found, and the result says its text was read by text recognition", shown == [format!("Box: {}", BOX_SCAN_PATH)] && reply.contains("text recognition"), reply.clone());
     // The setting "Box folders to take" left empty: all of the made-up Box Drive, the files at its top included,

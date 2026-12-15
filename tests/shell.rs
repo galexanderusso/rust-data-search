@@ -19,7 +19,7 @@ fn it_introduces_itself_and_offers_the_three_tools_word_for_word() {
     assert_eq!(hello["serverInfo"]["name"], json!("rust-data-search"));
     assert_eq!(hello["serverInfo"]["version"], json!(env!("CARGO_PKG_VERSION")));
     let instructions = hello["instructions"].as_str().unwrap();
-    for word in ["tresorit_search_contents", "mail_search", "tresorit_read_file", "mail_read_message", "never proof"] {
+    for word in ["tresorit_search_contents", "mail_search", "tresorit_read_file", "mail_read_message", "macfiles_read", "macfiles_find", "never proof"] {
         assert!(instructions.contains(word), "the instructions name {}", word);
     }
     let tools = copy.request("tools/list", json!({}))["result"]["tools"].clone();

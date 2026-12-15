@@ -6,14 +6,16 @@ files in Box Drive (all of it, or the folders named in its settings) that its ow
 read. It finds
 things by their words or by their meaning.
 
-Version 0.2.4. Licence: MIT. What changed in each version is in `CHANGELOG.md`, beside the code of the project.
+Version 0.2.5. Licence: MIT. What changed in each version is in `CHANGELOG.md`, beside the code of the project.
 
 ## What it is, and what it is not
 
 - It explores: related material, other wordings of the same thing, and texts in other languages, across
   documents, mail and Box files together.
 - It is not the exact search. Exact wording, patterns, parts of words, what arrived a minute ago, and the proof
-  that something is not there stay with the exact search of each connector (Tresorit Files, Mail Files, Box).
+  that something is not there stay with the exact search of each connector (Tresorit Files, Mail Files). For Box,
+  Mac Files finds files by name and reads them, but does not search inside them; where the Box connector is
+  connected, its search is the exact one.
 - It never opens Tresorit or Mail itself. It reads only what those connectors have already read.
 - It never returns a whole text. Each result carries an excerpt of at most 300 characters and the exact call to
   read the item through the connector it belongs to.
@@ -149,7 +151,9 @@ engine does its background work, it starts the reader every ten minutes for a ro
   and only on mains power. A picture with almost no text in it is left out;
 - leaves out website files, archives, and old Excel and PowerPoint files.
 
-A Box result is shown as "Box: folder/file", with the way to open it through the Box connector.
+A Box result is shown as "Box: folder/file", with the exact call to read it through Mac Files (version 1.1.0 or
+later, which reads in Box Drive). Where Mac Files is older or not installed, the result also says how to open the
+file through the Box connector, by its name and folder.
 
 **For every source:**
 

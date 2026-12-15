@@ -11,7 +11,7 @@ network connection, and its index, its log and its model stay on the Mac's own d
 
 This project holds two programs, with their own version numbers:
 
-- **The engine, Rust Data Search 0.2.4**: an extension for the Claude desktop app (`.mcpb`). Inside it, beside the
+- **The engine, Rust Data Search 0.2.5**: an extension for the Claude desktop app (`.mcpb`). Inside it, beside the
   engine, lies a small reader of Box files, a Mac program made with Apple's own tools.
 - **The watcher, Rust Data Search Watcher 0.2.1**: an optional icon in the menu bar that shows how far the
   engine's long work has got. It only reads the engine's file of progress.
@@ -26,13 +26,16 @@ their trademarks.
   - the Tresorit Files connector, for Tresorit documents;
   - the Mail Files connector, version 1.1.0 or newer, for mail;
   - Box Drive, for Box files.
+- To open a Box file that a search has found: the [Mac Files](https://github.com/galexanderusso/mac-files) connector,
+  version 1.1.0 or newer, or the Box connector. When 0.2.5 was released, the newest Mac Files published there was
+  1.0.1, which does not read in Box Drive; until 1.1.0 is there, use the Box connector.
 - For search by meaning (optional): the model `multilingual-e5-base`, three files of 1.13 GB together, downloaded
   by you from its page (see "The model" below), and about 2.5 GB of free memory while it is in use. Without it
   the engine searches by words.
 
 ## Install the engine
 
-1. Download `rust-data-search-0.2.4-signed.mcpb` from the Releases page of this project and check its fingerprint
+1. Download `rust-data-search-0.2.5-signed.mcpb` from the Releases page of this project and check its fingerprint
    (the release gives it; on a Mac, `shasum -a 256` followed by the file shows it).
 2. Double-click the file, or in the Claude desktop app go to Settings > Extensions > Advanced settings > Install
    Extension and choose the file.
@@ -75,7 +78,12 @@ connection.
 The engine, the reader of Box files and the watcher in the release are signed with the author's Developer ID and
 accepted (notarised) by Apple, so macOS opens them without a warning. On a Mac, `codesign -dv --verbose=2`
 followed by a program shows the signature. The signature was added to programs already checked: apart from it,
-they are the programs as built from this repository.
+they are the programs as built from this repository with the same tools. Other versions of the tools give other
+bytes from the same source. The tools were:
+
+- the engine 0.2.5 and its reader of Box files: Rust 1.100.0 (the engine) and Apple's Command Line Tools 27.3 with
+  the macOS SDK 27.3;
+- the watcher 0.2.1: Apple's Command Line Tools 27.2 with the macOS SDK 27.2.
 
 ## What it reads, and what it never does
 
@@ -99,6 +107,8 @@ setting and how the search ranks its results, in full.
 
 - If Box Drive's folder is there but shows no files (for example while Box Drive is signed out), the engine lets
   go of the Box files it held at its next look, and takes them in again once Box Drive shows them again.
+- The engine reads some kinds of Box files, Pages for one, that Mac Files may refuse to read. The Box connector
+  remains the way to those, where it is connected.
 - It is not the exact search: exact wording, parts of words, what arrived a minute ago, and the proof that
   something is not there stay with the exact search of each connector. Nothing found is never proof that something
   does not exist.
@@ -106,24 +116,25 @@ setting and how the search ranks its results, in full.
 
 ## What was tested, and what was not
 
-Tested, for engine 0.2.4:
+Tested, for engine 0.2.5:
 
-- The full set of tests on a Mac with Apple silicon: 112 tests, passed three times in a row with every core busy,
+- The full set of tests on a Mac with Apple silicon: 113 tests, passed three times in a row with every core busy,
   and passed again on the signed program taken out of the released installer. They run on made-up documents,
   mail and Box files, with the real reader of Box files and the real model.
 - Built a second time, independently, on Linux from the libraries in `vendor/` with nothing fetched: the tests
   passed there too, apart from the 12 that need the reader (a Mac program) or the model's files, which were left
   out.
 - The self-check, which the engine runs by itself after every install and update: 35 checks on the Mac.
-- An update over 0.2.3, in the tests.
+- An update over 0.2.4, in the tests.
 - Earlier versions have been in use on one Mac since 0.1.17 and on a second Mac since 0.2.0, reading Tresorit, mail
-  and Box Drive (one folder of it until 0.2.3, all of it on one Mac since). 0.2.4 differs from 0.2.3 only in its
-  icon, and in that the word `none` in "Box folders to take" now also removes the reader's own copies of the Box
-  texts from the engine folder.
-- Reading all of a large Box Drive on a real Mac, with 0.2.3 (which reads Box as 0.2.4 does): 15,227 files, of
-  which 10,119 were read (4,501 of them by text recognition), 3,377 pictures with almost no text were left out,
-  1,062 could not be read and 669 were of kinds that are not read. Everything read could be searched by words
-  about an hour after the start; the pass through the model for search by meaning took the rest of that evening.
+  and Box Drive (one folder of it until 0.2.3, all of it on one Mac since). 0.2.5 differs from 0.2.4 in two points:
+  a Box result now gives the call to read the file through Mac Files first, and the word `none` in "Box folders to
+  take" removes the reader's own copies only once the engine's record of Box has really been saved.
+- Reading all of a large Box Drive on a real Mac, with 0.2.3 (its reader has the same source as that of 0.2.5):
+  15,227 files, of which 10,119 were read (4,501 of them by text recognition), 3,377 pictures with almost no text
+  were left out, 1,062 could not be read and 669 were of kinds that are not read. Everything read could be searched
+  by words about an hour after the start; the pass through the model for search by meaning took the rest of that
+  evening.
 
 Tested, for watcher 0.2.1: the checks of its deciding part; installed signed on a Mac and opened without a warning
 from macOS; in use since.
@@ -131,8 +142,8 @@ from macOS; in use since.
 Not tested:
 
 - Macs with Intel processors (the programs are built for both kinds of chip), and other versions of macOS.
-- 0.2.4 itself in daily use: it was installed over 0.2.3 on one Mac on 14 December 2026, where its self-check
-  passed, and on no other Mac yet.
+- 0.2.5 itself in daily use: when it was released it was not yet installed on any Mac.
+- Reading a real Box file through Mac Files with the call that a result now gives.
 - No system-call trace was made: that no network connection is attempted rests on the programs themselves, which
   contain no network code, and on checks that look at what the programs ask of the system.
 

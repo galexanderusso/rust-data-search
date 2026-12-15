@@ -7,6 +7,8 @@ use common::*;
 use serde_json::json;
 
 const TAKE: &str = "Shared Library";
+/// What the engine says of the exact search for Box, wherever it names the exact searches.
+const BOX_EXACT: &str = "For Box, Mac Files has no search inside files: look for the file by its name with macfiles_find (in: \"Box Drive\") and read it. Where the Box connector is connected, its search_files_keyword is the exact search.";
 
 fn box_standin(home: &std::path::Path) -> Standin {
     Standin::at(home.join("RustDataSearch").join("box"))
@@ -40,7 +42,14 @@ fn box_files_are_taken_in_and_found_with_the_way_to_open_them() {
     let found = results(&reply);
     assert_eq!(found, [format!("Box: {}", a)], "{}", reply);
     let lines = result_lines(&reply, "Box: ").join("\n");
-    assert!(lines.contains("search_files_keyword") && lines.contains("terms.pdf") && lines.contains("get_file_content"), "the way to open it through the Box connector: {}", lines);
+    // Mac Files first, with the exact call (0.2.5); the Box connector for a Mac where Mac Files cannot read Box.
+    let call = format!("To read it: macfiles_read {{\"path\":\"Box Drive/{}\"}}", a);
+    let first = lines.find(&call).unwrap_or_else(|| panic!("the way to open it through Mac Files: {}", lines));
+    let second = lines.find("search_files_keyword {\"query\":\"terms.pdf\"}").unwrap_or_else(|| panic!("the way to open it through the Box connector: {}", lines));
+    assert!(first < second && lines.contains("get_file_content"), "Mac Files comes first: {}", lines);
+    assert!(reply.trim_end().ends_with(&format!("use tresorit_search_contents or mail_search. {}", BOX_EXACT)), "{}", reply);
+    let (reply, _) = copy.call("datasearch_explore", json!({ "query": "nosuchmadeupword2093" }));
+    assert!(results(&reply).is_empty() && reply.contains("Nothing found here is never proof.") && reply.trim_end().ends_with(&format!("mail_search for mail. {}", BOX_EXACT)), "{}", reply);
     let (reply, _) = copy.call("datasearch_explore", json!({ "query": "ploverbank8830" }));
     assert!(reply.contains("text recognition"), "a text read by text recognition says so: {}", reply);
     let status = status_with(&mut copy, "Box");
@@ -297,6 +306,50 @@ fn none_in_any_capitals_reads_nothing_of_box_lets_go_what_was_held_and_removes_t
     for (_, text) in &files {
         assert!(!on_disk(&data.join("intake"), word_of(text)), "nothing of {} is kept in the engine's records", word_of(text));
     }
+}
+
+/// With "none", the reader's copies go only once the record saying that nothing of Box is held has really been
+/// saved (0.2.5). Removed before that, the next look would find files in the old record and no catalog, and would
+/// never let them go. The saving is made to fail by a folder where the engine writes the record first, which holds
+/// on every computer, also for a user who may write anywhere.
+#[test]
+fn none_keeps_the_readers_copies_until_the_record_of_box_is_saved() {
+    let dir = scratch("box-none-not-saved");
+    let home = dir.join("home");
+    let data = home.join("RustDataSearch");
+    let t = Standin::new(&home);
+    let b = box_standin(&home);
+    // The same text in both places, so that the word index still holds it when Box lets it go.
+    let text = "A made-up price list that lies in both places: the word dunlinmarsh9052.";
+    t.put_text("Company/Prices/list.txt", text);
+    t.write_catalog(json!(3), &[("Company/Prices/list.txt", readable(text, json!({})))]);
+    t.confirm(&[]);
+    let in_box = format!("{}/Prices/boxed-list.txt", TAKE);
+    b.put_text(&in_box, text);
+    b.write_catalog(json!(3), &[(in_box.as_str(), readable(text, json!({})))]);
+    let mut first = Copy::start(&home, &settings(&[]));
+    first.hello();
+    log_with(&mut first, "| Box | 1 newly taken in,");
+    // The second copy, with "none", takes over the work only when the first is gone: the folder is there by then.
+    let mut none = settings(&[]);
+    none[0].1 = "none";
+    let mut second = Copy::start(&home, &none);
+    second.hello();
+    let in_the_way = data.join("intake").join(format!("box.json.{}.tmp", second.pid()));
+    std::fs::create_dir(&in_the_way).unwrap();
+    first.stop();
+    log_with(&mut second, "| Box | 0 newly taken in, 1 dropped,");
+    log_with(&mut second, "| Box | the reader's copies of the texts are kept for now: the engine's record of Box could not be saved");
+    assert!(data.join("box").join("catalog.json").exists(), "the reader's catalog is still there");
+    // Once the record can be saved, the file is let go for good, and then the copies go.
+    std::fs::remove_dir(&in_the_way).unwrap();
+    log_with(&mut second, "| Box | the reader's copies of the texts were removed from the engine's folder");
+    assert!(std::fs::symlink_metadata(data.join("box")).is_err(), "the reader's folder in the engine's folder is removed");
+    assert!(!on_disk(&data.join("intake"), "boxed-list"), "the saved record names nothing of Box");
+    let (reply, _) = second.call("datasearch_explore", json!({ "query": "dunlinmarsh9052" }));
+    assert_eq!(results(&reply), ["Tresorit: Company/Prices/list.txt"], "{}", reply);
+    second.stop();
+    t.assert_untouched();
 }
 
 #[test]

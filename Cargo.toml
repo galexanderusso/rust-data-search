@@ -3,7 +3,7 @@
 # A build fetches nothing (.cargo/config.toml). Adding or changing a library is a step of its own.
 [package]
 name = "rust-data-search"
-version = "0.2.4"
+version = "0.2.5"
 edition = "2021"
 publish = false
 

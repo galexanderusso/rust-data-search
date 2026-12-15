@@ -3,7 +3,22 @@
 What changed in each version of the engine, newest first.
 
 The engine and the menu bar watcher (Rust Data Search Watcher, a separate program) have separate version
-numbers. Engine 0.2.4 goes with watcher 0.2.1.
+numbers. Engine 0.2.5 goes with watcher 0.2.1.
+
+## 0.2.5
+
+- The watcher is not changed: it stays at 0.2.1. The source of the reader of Box files is not changed either, but
+  the reader was built again with newer Apple tools (Command Line Tools 27.3), which is why its fingerprint
+  differs from that of the reader in 0.2.4.
+
+- A Box result now gives the exact call to read the file through Mac Files (version 1.1.0 or later, which reads
+  in Box Drive). Where Mac Files is older or not installed, the result still says how to open the file through the
+  Box connector, by its name and folder.
+- Where the engine names the exact searches, it now says that Mac Files has none inside Box files: look for the
+  file by its name with Mac Files and read it, or use the Box connector's search where that is connected.
+- The word `none` in "Box folders to take" removes the reader's own copies of the texts only once the engine's
+  record that nothing of Box is held has really been saved. If it could not be saved, the copies stay until the
+  next look, and the access log says so.
 
 ## 0.2.4
 
