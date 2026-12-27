@@ -3,14 +3,68 @@
 What changed in each version of the engine, newest first.
 
 The engine and the menu bar watcher (Rust Data Search Watcher, a separate program) have separate version
-numbers. Engine 0.2.5 goes with watcher 0.2.1.
+numbers. Engine 0.2.8 goes with watcher 0.2.1.
+
+## 0.2.8
+
+- The watcher is not changed: it stays at 0.2.1. The reader of Box files is now 0.2.3.
+- A picture with a side of 2 pixels or less holds no text, and the Mac's text recognition is not asked about it: it
+  refuses such a picture each time. Before, the reader asked again at every round, so the repair after the update
+  never ended. A page of a PDF that is that small counts the same way.
+- When the text recognition does not answer for a file, the file's record says so. Before, a file that had first
+  waited for mains power went on saying that it waited, on mains power too, and held the progress of Box below 100%.
+- A file that gets no answer at three rounds in which the recognition answered for other files is set aside, with
+  that reason. It is read again when it changes, or by a later version of the reader. A text already held of the same
+  content is kept. A round in which the recognition answers for nothing never counts.
+- The status names the files that got no answer, the first five, each with its reason: places and reasons, never
+  text.
+- On battery, a file that the repair is to read again keeps its text in the search. Before, it left the search until
+  the Mac was on mains power.
+- When Apple's finder of text boxes does not answer, the picture is read again at the next round. Before, its Chinese
+  lines could be left out without a word.
+- Once, after the update, the reader reads again every PDF, picture and Pages document of Box it had read. An earlier
+  reader could leave out a page or the Chinese lines when the recognition did not answer, and its record often does
+  not show it. Text recognition runs on mains power only, new files go first, and what is held stays in the search
+  meanwhile. The files are counted with the repair, from zero, and the engine takes in again those whose text changed.
+- When Box Drive's folder is there but shows no file, as when Box Drive is signed out, the Box files are kept and
+  still searched for two days, and the status and the cover of a search say so. Before, they were let go after two
+  hours at most.
+
+## 0.2.7 (not published on its own)
+
+- The watcher is not changed: it stays at 0.2.1. The reader of Box files is now 0.2.2.
+- When the Mac's text recognition does not answer, the reader of Box files reads the file again at its next round.
+  The recognition fails in this way while macOS prepares it, for instance for a program it has not seen before,
+  and while many programs ask at once. Before, the reader took such a failure for a picture with almost no text,
+  or a PDF with no text, and kept that verdict until the file changed, so the file was missing from the search.
+  A file that the repair after the update reads again keeps its text meanwhile, and stays on the repair's list.
+- Once, after the update, the reader reads again every scan, picture and Pages document that an earlier reader
+  marked as a picture with almost no text or as holding no text. Text recognition runs on mains power only, as
+  always. The reader's state and the access log count these files with the repair, and the engine takes in again
+  those whose text came back.
+
+## 0.2.6 (not published on its own)
+
+- The watcher is not changed: it stays at 0.2.1. The reader of Box files is now 0.2.1.
+- The reader of Box files takes the text of a file whose content it already holds elsewhere only from a place
+  that still holds that text, and only at the length known for it. Before, when one file had changed and another
+  file held its old content, the second could take the new text of the first within the same round. When the
+  lengths differed, the engine would not take the text in and waited. When they were the same, the wrong text
+  went into the index.
+- Once, after the update, the reader reads again every file whose text may be such a wrong copy: a text whose
+  length is not the one in its catalog, and a text that is exactly the text of a file of other content. The usual
+  rules hold: text recognition on mains power only, and nothing kept only online is opened. Its state and the
+  access log say how many files were read again, how many came out with another text, and how many are left.
+- The engine takes in again the files whose text the repair changed, even when their size, date and length are
+  the same as before.
+- In the status, the Box files that wait are named with their reason, the first five, as for Tresorit and mail:
+  places and reasons, never text.
 
 ## 0.2.5
 
 - The watcher is not changed: it stays at 0.2.1. The source of the reader of Box files is not changed either, but
   the reader was built again with newer Apple tools (Command Line Tools 27.3), which is why its fingerprint
   differs from that of the reader in 0.2.4.
-
 - A Box result now gives the exact call to read the file through Mac Files (version 1.1.0 or later, which reads
   in Box Drive). Where Mac Files is older or not installed, the result still says how to open the file through the
   Box connector, by its name and folder.

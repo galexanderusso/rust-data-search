@@ -347,6 +347,17 @@ fn held_numbers(t: &Record, m: &MailRecord, b: &Record) -> BTreeSet<u64> {
     all
 }
 
+/// The files of Box whose text the reader's repair changed (reader 0.2.1, `repaired.json` in its folder:
+/// {"v": 1, "paths": [...]}). None when there is no such file, or it cannot be understood.
+fn repaired(index: &Path) -> BTreeSet<String> {
+    let Ok(text) = std::fs::read_to_string(index.join("repaired.json")) else { return BTreeSet::new() };
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) else { return BTreeSet::new() };
+    if v["v"] != 1 {
+        return BTreeSet::new();
+    }
+    v["paths"].as_array().map(|a| a.iter().filter_map(|p| p.as_str()).map(str::to_string).collect()).unwrap_or_default()
+}
+
 /// The word index while one look is under way.
 struct Session<'a> {
     words: &'a Words,
@@ -633,7 +644,8 @@ impl Intake {
         let index: &Path = &source.index;
         let seen = match &source.list {
             DocList::Confirmed => format!("{}|{}", stamp_of(&index.join("catalog.json")), stamp_of(&index.join("not-indexed.confirmed.json"))),
-            DocList::Given(folders) => format!("{}|{}|{}", stamp_of(&index.join("catalog.json")), folders.join("\u{1f}"), source.only.as_ref().map(|f| f.join("\u{1f}")).unwrap_or_else(|| "\u{1f}\u{1f}all of Box Drive".to_string())),
+            // For Box also the reader's list of the texts its repair changed (repaired.json, reader 0.2.1).
+            DocList::Given(folders) => format!("{}|{}|{}{}", stamp_of(&index.join("catalog.json")), folders.join("\u{1f}"), source.only.as_ref().map(|f| f.join("\u{1f}")).unwrap_or_else(|| "\u{1f}\u{1f}all of Box Drive".to_string()), if source.boxed { format!("|{}", stamp_of(&index.join("repaired.json"))) } else { String::new() }),
         };
         let only = source.only.as_ref().map(|f| tresorit::folded(f));
         let outside = |path: &str| only.as_ref().map(|o| !tresorit::kept_out(o, path)).unwrap_or(false);
@@ -688,6 +700,7 @@ impl Intake {
         let mut stopped = false;
         // First what there is to do, then the doing: on battery, a great number at once waits for mains power.
         let mut to_do: Vec<&tresorit::Doc> = Vec::new();
+        let repaired = if source.boxed { repaired(index) } else { BTreeSet::new() };
         for doc in &catalog.readable {
             if tresorit::kept_out(&list, &doc.path) || outside(&doc.path) {
                 look.kept_out += 1;
@@ -696,7 +709,12 @@ impl Intake {
             still_there.insert(&doc.path);
             if let Some(h) = record.docs.get(&doc.path) {
                 if h.size == doc.size && h.modified_ms == doc.modified_ms && h.chars == doc.chars {
-                    continue;
+                    // The reader's repair (0.2.1) can put a text right at the same length, the entry unchanged: a
+                    // file it names is taken in again when its text is not the one held.
+                    let changed = repaired.contains(doc.path.as_str()) && matches!(tresorit::read_text(index, doc), Text::Ok(text) if fingerprint(&text) != h.fp);
+                    if !changed {
+                        continue;
+                    }
                 }
             }
             to_do.push(doc);
@@ -1017,6 +1035,9 @@ pub fn describe_box(record: &Record, owed: bool, cfg: &Config, read: Option<&cra
     if missing {
         out.push(format!("  Box files: BOX DRIVE NOT FOUND. Box Drive was not found on this Mac ({}): nothing new is read from Box until it is there again. What was taken in before is kept and still searched.", cfg.box_root.display()));
     }
+    if let Some(until) = read.filter(|_| !missing).and_then(|r| r.held_while_empty()) {
+        out.push(format!("  Box files: BOX DRIVE SHOWS NO FILE. Its folder is there ({}) but shows no file in the folders taken: Box Drive may be signed out. Nothing new is read from Box meanwhile. What was taken in before is kept and still searched, until {} if no file shows by then.", cfg.box_root.display(), until));
+    }
     let reader_line = match (&cfg.box_reader, read) {
         (None, _) => "    The reader of Box files: none is set, so Box Drive is not read.".to_string(),
         (Some(p), _) if !p.is_file() => format!("    The reader of Box files: NOT FOUND at {}. Box Drive is not read.", p.display()),
@@ -1044,6 +1065,10 @@ pub fn describe_box(record: &Record, owed: bool, cfg: &Config, read: Option<&cra
             out.push("    They can be searched by words.".to_string());
             out.push(format!("    Files read by the reader: {}. Taken in: {} ({} characters), of them {} read by text recognition.", thousands(last.readable.saturating_sub(last.kept_out) as u64), thousands(record.docs.len() as u64), thousands(chars), thousands(recognised as u64)));
             out.push(format!("    Waiting for the next look: {}.", thousands(last.waiting as u64)));
+            // The first few, each with its reason, as for Tresorit and mail (0.2.6): places and reasons, never text.
+            for (path, why) in &last.waiting_examples {
+                out.push(format!("      {}: {}", path, why));
+            }
             if last.wait_power > 0 {
                 out.push(format!("    Waiting for mains power: {}.", thousands(last.wait_power as u64)));
             }
@@ -1057,6 +1082,14 @@ pub fn describe_box(record: &Record, owed: bool, cfg: &Config, read: Option<&cra
     out.push(format!("    Folders taken, inside Box Drive ({}): {}. Not to index: {}. {}", cfg.box_root.display(), taken, if cfg.box_not_indexed.is_empty() { "none".to_string() } else { cfg.box_not_indexed.join("; ") }, if owed { format!("Nothing is read of what lies {}. {}", beyond, LIST_CLEAN_UP_OWED) } else { format!("Nothing is held of what lies {}.", beyond) }));
     out.push(reader_line);
     if let Some(r) = read {
+        // Places and reasons, never text, as for the files that wait (0.2.8).
+        if r.stuck > 0 {
+            let first = if r.stuck > r.stuck_examples.len() as u64 { format!(", the first {}", r.stuck_examples.len()) } else { String::new() };
+            out.push(format!("    The Mac's text recognition did not answer for {} file(s){}:", thousands(r.stuck), first));
+            for e in &r.stuck_examples {
+                out.push(format!("      {}: {}", e.path, e.why));
+            }
+        }
         if r.online_only > 0 {
             out.push(format!("    {} file(s) in the folders taken are kept only online by Box Drive and were not read: the reader never makes Box Drive download a file. Marking the folders \"Make Available Offline\" in Finder brings them onto the disk.", thousands(r.online_only)));
         }

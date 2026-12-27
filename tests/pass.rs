@@ -607,7 +607,7 @@ fn the_file_of_progress_holds_the_four_passes_and_nothing_of_any_text() {
     let s = Standin::new(&home);
     documents(&s, &docs[..2]);
     s.confirm(&[]);
-    let mut copy = start(&home, &[("DATASEARCH_TEST_PROGRESS_MS", "1000,100,0")]);
+    let copy = start(&home, &[("DATASEARCH_TEST_PROGRESS_MS", "1000,100,0")]);
     let data = home.join("RustDataSearch");
     let mut file = Value::Null;
     wait_until("the file shows the documents taken in", 60, || {
@@ -640,7 +640,7 @@ fn a_copy_that_takes_the_work_over_goes_on_with_the_figures_of_the_pass() {
     s.confirm(&[]);
     let meaning = || -> Value { serde_json::from_str(&std::fs::read_to_string(data.join("intake").join("meaning.json")).unwrap_or_default()).unwrap_or(Value::Null) };
     // A copy with a quick stand-in for the model reads them all.
-    let mut quick = start(&home, &[]);
+    let quick = start(&home, &[]);
     wait_until("the pass is complete, with one very long text cut short", 120, || meaning()["state"] == "complete");
     assert_eq!(meaning()["cut_short"], 1, "{}", meaning());
     assert_eq!(quick.stop(), 0);
@@ -649,7 +649,7 @@ fn a_copy_that_takes_the_work_over_goes_on_with_the_figures_of_the_pass() {
     documents(&s, &[docs.clone(), more].concat());
     s.confirm(&[]);
     let slow = [("DATASEARCH_TEST_MODEL_SLOW_MS", "400")];
-    let mut first = start(&home, &slow);
+    let first = start(&home, &slow);
     wait_until("that copy is at work on what came in", 60, || meaning()["state"] == "under way" && meaning()["gone"].as_u64().unwrap_or(0) > 5);
     assert_eq!(first.stop(), 0);
     let before = meaning();

@@ -5,6 +5,7 @@ import AppKit
 import Compression
 import CryptoKit
 import Foundation
+import Vision
 
 var passed = 0, failed = 0
 func check(_ label: String, _ ok: Bool, _ detail: @autoclosure () -> String = "") {
@@ -216,6 +217,413 @@ state = runRound(settings(["--for", "1"], recognise: true), now: { clock = clock
 check("a round whose time is up stops and says how many wait", state.state == "stopped" && state.to_read >= 1, "\(state.state) \(state.to_read)")
 _ = runRound(settings(recognise: true))
 check("the next round reads what waited", text("Shared Library/new one.txt") != nil && text("Shared Library/new two.txt") != nil)
+
+// ---- A text is borrowed only while it is still the text of that content (0.2.1) ------------------------------
+// A file whose content is already held elsewhere takes its text from there. In one round a place can have its text
+// written anew before a later file borrows from it: the later file must get the text of its own content.
+let borrow: [(String, String)] = [
+    // A changes content and its old content turns up at B, after A: a text of another length, then of the same.
+    ("Shared Library/Borrow/A one.txt", "A made-up first text, about the word curlewbrook3318."),
+    ("Shared Library/Borrow/C two.txt", "A made-up text of the same length: siskinvale5402."),
+    // The same with the new place before the old one.
+    ("Shared Library/Borrow/F three.txt", "A made-up text whose new place sorts first: jaybarrow6620."),
+    // G changes into the content of H, while G's old content turns up at I.
+    ("Shared Library/Borrow/G four.txt", "A made-up text that moves on to a third place: tealridge7051."),
+    ("Shared Library/Borrow/H four.txt", "A made-up text held at a place of its own, the word rookhollow8193."),
+]
+for (path, t) in borrow { put(path, Data(t.utf8)) }
+_ = runRound(settings(recognise: true))
+let changedInto: [(String, String)] = [
+    ("Shared Library/Borrow/A one.txt", "A made-up second text, now longer, about the word ternspinney2276 instead."),
+    ("Shared Library/Borrow/C two.txt", "A made-up text of the same length: dunnockfen1937."),
+    ("Shared Library/Borrow/F three.txt", "A made-up text that changed at the old place: snipeacre4458."),
+    ("Shared Library/Borrow/G four.txt", borrow[4].1),
+]
+check("the second text of the same length is of the same length", changedInto[1].1.utf16.count == borrow[1].1.utf16.count)
+for (path, t) in changedInto { put(path, Data(t.utf8)) }
+let newPlaces = [("Shared Library/Borrow/B one.txt", borrow[0].1), ("Shared Library/Borrow/D two.txt", borrow[1].1), ("Shared Library/Borrow/E three.txt", borrow[2].1), ("Shared Library/Borrow/I four.txt", borrow[3].1)]
+for (path, t) in newPlaces { put(path, Data(t.utf8)) }
+_ = runRound(settings(recognise: true))
+cat = catalogNow()
+for (path, t) in changedInto + newPlaces {
+    check("\(path) holds the text of its own content", text(path) == t, text(path) ?? "no text")
+    check("the length of \(path) in the catalog is the length of its text", cat[path]?["c"] as? Int == recordedLength(t), "\(cat[path]?["c"] ?? "none") against \(recordedLength(t))")
+}
+
+// ---- The repair, once after the update from an earlier reader (0.2.1) --------------------------------------
+// What an earlier reader could leave behind: a text of another length than the catalog gives, and the text of
+// another content in place of the right one, of the same length. Read as dictionaries, so that this part also runs
+// on a reader without the repair, and fails there.
+let repairing: [(String, String)] = [
+    ("Shared Library/Repair/kept long.txt", "A made-up text whose copy came out too short: wheatearholt2651."),
+    ("Shared Library/Repair/copied.txt", "A made-up text of one length, the word bramblingcove3047."),
+    ("Shared Library/Repair/model.txt", "A made-up text of one length, the word hawfinchvales5813."),
+]
+check("the two texts of one length are of one length", repairing[1].1.utf16.count == repairing[2].1.utf16.count)
+for (path, t) in repairing { put(path, Data(t.utf8)) }
+_ = runRound(settings(recognise: true))
+try! Data("A made-up shorter wrong text.".utf8).write(to: out.appendingPathComponent(textName(repairing[0].0)))
+try! Data(repairing[2].1.utf8).write(to: out.appendingPathComponent(textName(repairing[1].0)))
+let memoryFile = out.appendingPathComponent("memory.json")
+var asLeft = (try! JSONSerialization.jsonObject(with: Data(contentsOf: memoryFile))) as! [String: Any]
+asLeft["repair"] = nil
+try! JSONSerialization.data(withJSONObject: asLeft).write(to: memoryFile)
+func texts() -> [String: Data] {
+    let folder = out.appendingPathComponent("text")
+    var all: [String: Data] = [:]
+    for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] { all[name] = try? Data(contentsOf: folder.appendingPathComponent(name)) }
+    return all
+}
+func others(_ all: [String: Data]) -> [String: Data] { all.filter { name, _ in !repairing.prefix(2).contains { "text/" + name == textName($0.0) } } }
+let othersBefore = others(texts())
+readNow = filesRead
+_ = runRound(settings(recognise: true))
+let stateNow = (try? JSONSerialization.jsonObject(with: Data(contentsOf: out.appendingPathComponent("state.json")))) as? [String: Any] ?? [:]
+check("the repair reads again the two wrong texts and the one they shared a text with, and nothing else", filesRead - readNow == 3, "\(filesRead - readNow) read")
+for (path, t) in repairing { check("after the repair \(path) holds its own text", text(path) == t, text(path) ?? "no text") }
+check("every other text is left as it was", others(texts()) == othersBefore)
+check("the state says the repair is done, with 3 read again and 2 texts changed", stateNow["repair"] as? String == "done" && stateNow["repair_read"] as? Int == 3 && stateNow["repair_changed"] as? Int == 2 && stateNow["repair_left"] as? Int == 0, "\(stateNow)")
+let listed = (try? JSONSerialization.jsonObject(with: Data(contentsOf: out.appendingPathComponent("repaired.json")))) as? [String: Any]
+check("the two files whose text changed are listed for the engine", (listed?["paths"] as? [String])?.sorted() == [repairing[1].0, repairing[0].0].sorted() && listed?["v"] as? Int == 1, "\(listed ?? [:])")
+readNow = filesRead
+_ = runRound(settings(recognise: true))
+let stateAfter = (try? JSONSerialization.jsonObject(with: Data(contentsOf: out.appendingPathComponent("state.json")))) as? [String: Any] ?? [:]
+check("the repair is done once: the round after it reads nothing", filesRead == readNow && stateAfter["repair"] as? String == "", "\(filesRead - readNow) read, \(stateAfter["repair"] ?? "none")")
+
+// ---- Text recognition that does not answer: the file is read again, never marked as holding no text (0.2.2) ---
+// The Mac's text recognition fails with an error while macOS prepares it, and while many programs ask at once. An
+// earlier reader took that for a picture with almost no text, or a PDF with no text, and kept that verdict for good.
+let realRecognition = askRecognition
+struct NoAnswer: Error {}
+askRecognition = { _, _ in throw NoAnswer() }
+let silent = ["Shared Library/No answer/report.pdf", "Shared Library/No answer/note.png"]
+put(silent[0], pdf(scan: picture(["Inspection report number 4126"])))
+put(silent[1], png(picture(["Delivery note number 7390"])))
+readNow = filesRead
+_ = runRound(settings(recognise: true))
+cat = catalogNow()
+for path in silent {
+    let st = cat[path]?["st"] as? String ?? "none"
+    check("\(path): a recognition that does not answer leaves no lasting verdict and no text", st != "ok" && st != "little-text" && st != "empty" && text(path) == nil, "\(st), \(text(path) ?? "no text")")
+}
+readNow = filesRead
+_ = runRound(settings(recognise: true))
+check("the round after reads the two files again", filesRead - readNow == 2, "\(filesRead - readNow) read")
+// A file the repair is to read again keeps its text while the recognition does not answer, and stays on the list.
+asLeft = (try! JSONSerialization.jsonObject(with: Data(contentsOf: memoryFile))) as! [String: Any]
+asLeft["repair"] = ["pending": ["Shared Library/Moved/scan renamed.pdf"], "read": 0, "changed": 0, "changedPaths": [String]()]
+try! JSONSerialization.data(withJSONObject: asLeft).write(to: memoryFile)
+let scanHeld = text("Shared Library/Moved/scan renamed.pdf")
+_ = runRound(settings(recognise: true))
+cat = catalogNow()
+var stateSilent = (try? JSONSerialization.jsonObject(with: Data(contentsOf: out.appendingPathComponent("state.json")))) as? [String: Any] ?? [:]
+check("a file read again by the repair keeps its text while the recognition does not answer", cat["Shared Library/Moved/scan renamed.pdf"]?["st"] as? String == "ok" && text("Shared Library/Moved/scan renamed.pdf") == scanHeld && scanHeld != nil, "\(cat["Shared Library/Moved/scan renamed.pdf"]?["st"] ?? "none")")
+check("and it stays on the repair's list", stateSilent["repair"] as? String == "under way" && stateSilent["repair_left"] as? Int == 1, "\(stateSilent)")
+askRecognition = realRecognition
+_ = runRound(settings(recognise: true))
+cat = catalogNow()
+check("once the recognition answers, the scan is read", (text(silent[0]) ?? "").contains("4126") && cat[silent[0]]?["st"] as? String == "ok", text(silent[0]) ?? "no text")
+check("and the picture", (text(silent[1]) ?? "").contains("7390") && cat[silent[1]]?["st"] as? String == "ok", text(silent[1]) ?? "no text")
+stateSilent = (try? JSONSerialization.jsonObject(with: Data(contentsOf: out.appendingPathComponent("state.json")))) as? [String: Any] ?? [:]
+check("and the repair is done, the scan's text unchanged", stateSilent["repair"] as? String == "done" && stateSilent["repair_left"] as? Int == 0 && text("Shared Library/Moved/scan renamed.pdf") == scanHeld, "\(stateSilent)")
+
+// ---- Once after the update, the files marked as holding no text are read again (0.2.2) ------------------------
+// What an earlier reader could leave behind: a scan and a picture marked for good as holding no text, because the
+// recognition did not answer. Planted in the memory as dictionaries, so that this part also runs on a reader without
+// that second look, and fails there.
+let marked = ["Shared Library/Marked/order.png": "Order of supply for the made-up warehouse, number 5528", "Shared Library/Marked/packing.pdf": "Packing list number 6614"]
+put("Shared Library/Marked/order.png", png(picture([marked["Shared Library/Marked/order.png"]!])))
+put("Shared Library/Marked/packing.pdf", pdf(scan: picture([marked["Shared Library/Marked/packing.pdf"]!])))
+put("Shared Library/Marked/blank.png", png(picture(["hm"], size: 30)))
+_ = runRound(settings(recognise: true))
+check("the two made-up files are read first", marked.keys.allSatisfy { text($0) != nil })
+asLeft = (try! JSONSerialization.jsonObject(with: Data(contentsOf: memoryFile))) as! [String: Any]
+var files = asLeft["files"] as! [String: [String: Any]]
+files["Shared Library/Marked/order.png"]?["st"] = "little-text"
+files["Shared Library/Marked/packing.pdf"]?["st"] = "empty"
+for path in marked.keys {
+    files[path]?["c"] = 0; files[path]?["n"] = ""; files[path]?["pg"] = nil; files[path]?["tr"] = nil
+    try? FileManager.default.removeItem(at: out.appendingPathComponent(textName(path)))
+}
+asLeft["files"] = files
+asLeft["recheck"] = nil
+asLeft["repair"] = ["pending": [String](), "read": 0, "changed": 0, "changedPaths": [String]()]
+try! JSONSerialization.data(withJSONObject: asLeft).write(to: memoryFile)
+// Since 0.2.3 the look after an update takes every PDF, picture and Pages file that was read, those among them.
+let markedNow = files.filter { ["ok", "little-text", "empty"].contains($0.value["st"] as? String ?? "") && [.pdf, .picture, .pages].contains(kind($0.key)) }.keys.sorted()
+check("the files marked as holding no text are among those to look at again", markedNow.count >= 4 && marked.keys.allSatisfy(markedNow.contains), "\(markedNow)")
+readNow = filesRead
+_ = runRound(settings(recognise: true))
+cat = catalogNow()
+let stateMarked = (try? JSONSerialization.jsonObject(with: Data(contentsOf: out.appendingPathComponent("state.json")))) as? [String: Any] ?? [:]
+check("once after the update, every PDF and picture read is read again, and nothing else", filesRead - readNow == markedNow.count, "\(filesRead - readNow) read of \(markedNow.count)")
+for (path, t) in marked { check("\(path) holds its text again", (text(path) ?? "").contains(t.suffix(4)) && cat[path]?["st"] as? String == "ok", text(path) ?? "no text") }
+check("a picture with almost no text is still left out", cat["Shared Library/Marked/blank.png"]?["st"] as? String == "little-text", "\(cat["Shared Library/Marked/blank.png"]?["st"] ?? "none")")
+check("the state counts it as the repair: all read again, 2 with another text", stateMarked["repair"] as? String == "done" && stateMarked["repair_read"] as? Int == markedNow.count && stateMarked["repair_changed"] as? Int == 2 && stateMarked["repair_left"] as? Int == 0, "\(stateMarked)")
+let listedMarked = (try? JSONSerialization.jsonObject(with: Data(contentsOf: out.appendingPathComponent("repaired.json")))) as? [String: Any]
+check("the two files whose text came back are listed for the engine", (listedMarked?["paths"] as? [String])?.sorted() == marked.keys.sorted(), "\(listedMarked ?? [:])")
+readNow = filesRead
+_ = runRound(settings(recognise: true))
+check("this second look is done once: the round after it reads nothing", filesRead == readNow, "\(filesRead - readNow) read")
+
+// ---- A picture too small for the Mac's text recognition holds no text (0.2.3) --------------------------------
+// The recognition refuses every picture with a side of 2 pixels or less, each time it is asked: such a picture was
+// read again at every round, for ever. It is a picture with almost no text, and the recognition is not asked.
+func stateFile() -> [String: Any] { (try? JSONSerialization.jsonObject(with: Data(contentsOf: out.appendingPathComponent("state.json")))) as? [String: Any] ?? [:] }
+func memoryNow() -> [String: Any] { (try! JSONSerialization.jsonObject(with: Data(contentsOf: memoryFile))) as! [String: Any] }
+func plant(_ memory: [String: Any]) { try! JSONSerialization.data(withJSONObject: memory).write(to: memoryFile) }
+func st(_ path: String) -> String { cat[path]?["st"] as? String ?? "none" }
+/// A made-up picture of the size given in pixels, half black and half white.
+func tile(_ w: Int, _ h: Int) -> CGImage {
+    let c = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    c.setFillColor(gray: 1, alpha: 1); c.fill(CGRect(x: 0, y: 0, width: w, height: h))
+    c.setFillColor(gray: 0, alpha: 1); c.fill(CGRect(x: 0, y: 0, width: max(1, w / 2), height: h))
+    return c.makeImage()!
+}
+for (w, h, answers) in [(2, 2, false), (2, 300, false), (300, 2, false), (3, 3, true)] {
+    var answered = true
+    let r = VNRecognizeTextRequest()
+    r.recognitionLevel = .accurate; r.recognitionLanguages = latinLanguages
+    do { try realRecognition(tile(w, h), r) } catch { answered = false }
+    check("the Mac's own text recognition \(answers ? "answers for" : "refuses") a picture of \(w) by \(h) pixels", answered == answers)
+}
+put("Shared Library/Tiny/tile.png", png(tile(2, 2)))
+_ = runRound(settings(recognise: false))
+cat = catalogNow()
+check("a picture of 2 by 2 pixels is known to hold no text at its first round, on battery too", st("Shared Library/Tiny/tile.png") == "little-text", st("Shared Library/Tiny/tile.png"))
+var asked = 0
+askRecognition = { image, request in asked += 1; try realRecognition(image, request) }
+put("Shared Library/Tiny/line.png", png(tile(2, 300)))
+put("Shared Library/Tiny/bar.png", png(tile(300, 2)))
+_ = runRound(settings(recognise: true))
+cat = catalogNow()
+check("a picture with one side of 2 pixels as well, and the recognition is not asked", ["line.png", "bar.png", "tile.png"].allSatisfy { st("Shared Library/Tiny/" + $0) == "little-text" } && asked == 0, "\(st("Shared Library/Tiny/line.png")), \(st("Shared Library/Tiny/bar.png")), asked \(asked) time(s)")
+put("Shared Library/Tiny/three.png", png(tile(3, 3)))
+_ = runRound(settings(recognise: true))
+cat = catalogNow()
+check("a picture of 3 by 3 pixels goes to the recognition as before", st("Shared Library/Tiny/three.png") == "little-text" && asked > 0, "\(st("Shared Library/Tiny/three.png")), asked \(asked) time(s)")
+asked = 0
+let thin = NSMutableData()
+var thinBox = CGRect(x: 0, y: 0, width: 900, height: 0.5)
+let thinPage = CGContext(consumer: CGDataConsumer(data: thin as CFMutableData)!, mediaBox: &thinBox, nil)!
+thinPage.beginPDFPage(nil); thinPage.fill(CGRect(x: 0, y: 0, width: 300, height: 0.5)); thinPage.endPDFPage(); thinPage.closePDF()
+put("Shared Library/Tiny/thin.pdf", thin as Data)
+_ = runRound(settings(recognise: true))
+cat = catalogNow()
+check("a page of a PDF that is that small counts the same way: no text, and the recognition is not asked", st("Shared Library/Tiny/thin.pdf") == "empty" && asked == 0, "\(st("Shared Library/Tiny/thin.pdf")), asked \(asked) time(s)")
+askRecognition = realRecognition
+
+// ---- The real reason: a file met on battery whose recognition then does not answer (0.2.3) -------------------
+// A file on the repair's list that got no answer kept its earlier record, also one that only said that it waits for
+// mains power: on mains power it went on saying so, and counted as waiting for ever.
+let met = "Shared Library/Reason/met on battery.png"
+put(met, png(picture(["Goods received note, number 3347, for the warehouse"])))
+_ = runRound(settings(recognise: false))
+cat = catalogNow()
+check("a picture first met on battery waits for mains power", st(met) == "wait-mains", st(met))
+var memoryDict = memoryNow()
+memoryDict["repair"] = ["pending": [met], "read": 0, "changed": 0, "changedPaths": [String]()]
+plant(memoryDict)
+askRecognition = { _, _ in throw NoAnswer() }
+_ = runRound(settings(recognise: true))
+cat = catalogNow()
+func why(_ path: String) -> String { (memoryNow()["files"] as? [String: [String: Any]])?[path]?["why"] as? String ?? "none" }
+check("on mains, when the recognition does not answer, its record says so, and no longer that it waits for mains power", st(met) == "try-again" && why(met).contains("did not answer"), "\(st(met)): \(why(met))")
+check("it is not counted as waiting for mains power, and stays on the repair's list", stateFile()["wait_mains"] as? Int == 0 && stateFile()["repair_left"] as? Int == 1, "\(stateFile())")
+askRecognition = realRecognition
+_ = runRound(settings(recognise: true))
+cat = catalogNow()
+check("once the recognition answers, it is read and the repair is done", st(met) == "ok" && (text(met) ?? "").contains("3347") && stateFile()["repair"] as? String == "done", "\(st(met)), \(stateFile())")
+
+// ---- A limit on the tries: a file that never answers, while others do, is set aside (0.2.3) ------------------
+var silentPictures = Set<String>()
+func sized(_ i: CGImage) -> String { "\(i.width)x\(i.height)" }
+let onlySome: (CGImage, VNRecognizeTextRequest) throws -> Void = { image, request in
+    if silentPictures.contains(sized(image)) { throw NoAnswer() }
+    try realRecognition(image, request)
+}
+func round() { _ = runRound(settings(recognise: true)); cat = catalogNow() }
+var newcomers = 0
+/// A new picture for the recognition to answer for in the next round.
+func newcomer() { newcomers += 1; put("Shared Library/Never/newcomer \(newcomers).png", png(picture(["Newcomer number \(newcomers), a made-up delivery of drums"]))) }
+func stuckNow() -> [String: String] {
+    var all: [String: String] = [:]
+    for e in stateFile()["stuck_examples"] as? [[String: Any]] ?? [] { all[e["path"] as? String ?? ""] = e["why"] as? String ?? "" }
+    return all
+}
+let never = "Shared Library/Never/never answers.png", held = "Shared Library/Never/held text.png"
+let heldPicture = picture(["Held text of a made-up picture, number 2284", "with a second line", "and a third"], size: 50)
+let neverPicture = picture(["A made-up picture that gets no answer, number 6190", "two", "three", "four", "five"], size: 50)
+put(held, png(heldPicture))
+round()
+let heldText = text(held)
+check("the picture with a text to keep is read first", st(held) == "ok" && (heldText ?? "").contains("2284"), heldText ?? "no text")
+put(never, png(neverPicture))
+silentPictures = [sized(neverPicture), sized(heldPicture)]
+askRecognition = { _, _ in throw NoAnswer() }
+round()
+memoryDict = memoryNow()
+memoryDict["repair"] = ["pending": [never, held], "read": 0, "changed": 0, "changedPaths": [String]()]
+plant(memoryDict)
+for _ in 1...5 { newcomer(); round() }
+check("while the recognition answers for nothing, no file is set aside, in however many rounds", st(never) == "try-again" && stateFile()["repair_left"] as? Int == 2 && (1...5).allSatisfy { st("Shared Library/Never/newcomer \($0).png") == "try-again" }, "\(st(never)), \(stateFile())")
+check("the state counts the files that got no answer and names the first five, each with its reason", stateFile()["stuck"] as? Int == 7 && stuckNow().count == 5 && stuckNow().values.allSatisfy { $0.contains("did not answer") }, "\(stateFile()["stuck"] ?? "none"), \(stuckNow())")
+askRecognition = onlySome
+for _ in 1...2 { newcomer(); round() }
+check("after two rounds in which it answered for others, both are still read at every round", st(never) == "try-again" && st(held) == "ok" && stateFile()["repair_left"] as? Int == 2 && stateFile()["repair"] as? String == "under way", "\(st(never)), \(stateFile())")
+for _ in 1...3 { round() }
+check("a round in which nothing else was asked does not count", st(never) == "try-again" && stateFile()["repair_left"] as? Int == 2, "\(st(never)), \(stateFile())")
+newcomer(); round()
+check("after the third it is set aside for good, with its reason, and counts as not read", st(never) == "no-answer" && why(never).contains("did not answer") && text(never) == nil, "\(st(never)): \(why(never))")
+check("the repair is done, nothing waits", stateFile()["repair"] as? String == "done" && stateFile()["repair_left"] as? Int == 0 && stateFile()["to_read"] as? Int == 0 && stateFile()["wait_mains"] as? Int == 0, "\(stateFile())")
+check("a file whose text is held keeps it, and leaves the list too", st(held) == "ok" && text(held) == heldText && heldText != nil, "\(st(held)), \(text(held) ?? "no text")")
+check("the state names both", stuckNow().keys.sorted() == [held, never].sorted(), "\(stuckNow())")
+readNow = filesRead
+round()
+check("neither is read again while it does not change", filesRead == readNow, "\(filesRead - readNow) read")
+put("Shared Library/Never/copy of it.png", png(neverPicture))
+readNow = filesRead
+round()
+check("a copy of the same content takes the same verdict without being read", st("Shared Library/Never/copy of it.png") == "no-answer" && filesRead == readNow, "\(st("Shared Library/Never/copy of it.png")), \(filesRead - readNow) read")
+// After a later update of the reader all of them are tried once more.
+silentPictures = []
+memoryDict = memoryNow()
+memoryDict["reader"] = "0.0.1"
+plant(memoryDict)
+readNow = filesRead
+round()
+check("after an update of the reader they are read again (the copy takes the text of the other), and nothing else", filesRead - readNow == 2 && st(never) == "ok" && (text(never) ?? "").contains("6190") && st("Shared Library/Never/copy of it.png") == "ok" && text(held) == heldText, "\(filesRead - readNow) read, \(st(never))")
+check("and no file is named as one without an answer", stateFile()["stuck"] as? Int == 0 && stuckNow().isEmpty, "\(stuckNow())")
+// A file set aside is read again when it changes, and the count begins anew for its new content.
+let changing = "Shared Library/Never/changing.png"
+let first = picture(["A first content, no answer", "2", "3", "4", "5", "6"], size: 50), second = picture(["A second content, number 8851, answered for"], size: 50)
+silentPictures = [sized(first)]
+put(changing, png(first))
+for _ in 1...3 { newcomer(); round() }
+check("a file that is on no list is set aside as well", st(changing) == "no-answer", st(changing))
+put(changing, png(second))
+round()
+check("and is read again when it changes", st(changing) == "ok" && (text(changing) ?? "").contains("8851"), "\(st(changing))")
+askRecognition = realRecognition
+
+// ---- On battery a file on the repair's list keeps what is held of it (0.2.3) ----------------------------------
+let scanKept = "Shared Library/Moved/scan renamed.pdf", photo = "Shared Library/Pictures/photo.png"
+memoryDict = memoryNow()
+memoryDict["repair"] = ["pending": [scanKept, photo, "Shared Library/notes.pdf"], "read": 0, "changed": 0, "changedPaths": [String]()]
+plant(memoryDict)
+let keptText = text(scanKept)
+_ = runRound(settings(recognise: false))
+cat = catalogNow()
+check("on battery a scan the repair is to read again keeps its text", st(scanKept) == "ok" && text(scanKept) == keptText && keptText != nil, st(scanKept))
+check("and a picture its verdict", st(photo) == "little-text", st(photo))
+check("both stay on the list and wait for nothing in the count; a PDF with its text in it is read at once", stateFile()["repair_left"] as? Int == 2 && stateFile()["repair_read"] as? Int == 1 && stateFile()["wait_mains"] as? Int == 0, "\(stateFile())")
+readNow = filesRead
+_ = runRound(settings(recognise: false))
+check("the next round on battery does not open them again", filesRead == readNow, "\(filesRead - readNow) read")
+round()
+check("on mains they are read and the repair is done", filesRead - readNow == 2 && stateFile()["repair"] as? String == "done" && text(scanKept) == keptText, "\(filesRead - readNow) read, \(stateFile())")
+
+// ---- The finder of text boxes that does not answer: Chinese lines are never dropped quietly (0.2.3) -----------
+let twoScripts = "Shared Library/Two scripts/supply note.png"
+put(twoScripts, png(picture(["Contrato de fornecimento para o armazém, número 9034", "供应协议 合同编号"])))
+let realFinder = askTextBoxes
+askTextBoxes = { _, _ in throw NoAnswer() }
+round()
+check("a picture whose text boxes could not be looked for is not taken as read", st(twoScripts) == "try-again" && text(twoScripts) == nil, "\(st(twoScripts)): \(text(twoScripts) ?? "no text")")
+check("and is named with its reason", (stuckNow()[twoScripts] ?? "").contains("did not answer"), "\(stuckNow())")
+askTextBoxes = realFinder
+round()
+check("once the finder answers, it is read with its Chinese lines", st(twoScripts) == "ok" && (text(twoScripts) ?? "").contains("9034") && (text(twoScripts) ?? "").contains("供应协议"), text(twoScripts) ?? "no text")
+
+// ---- Once after the update, every PDF, picture and Pages file is read again (0.2.3) --------------------------
+// What an earlier reader could leave behind without a word: a page of a scan taken for an empty page, and Chinese
+// lines not looked for, because the Mac's text recognition did not answer. For some the record shows it, for others
+// nothing does. Planted as such a reader would have left it.
+func pdf(pages: [(text: String?, scan: CGImage?)]) -> Data {
+    let data = NSMutableData()
+    var area = CGRect(x: 0, y: 0, width: 595, height: 842)
+    let ctx = CGContext(consumer: CGDataConsumer(data: data as CFMutableData)!, mediaBox: &area, nil)!
+    for p in pages {
+        ctx.beginPDFPage(nil)
+        if let t = p.text {
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+            (t as NSString).draw(in: NSRect(x: 50, y: 400, width: 500, height: 400), withAttributes: [.font: NSFont.systemFont(ofSize: 14)])
+            NSGraphicsContext.current = nil
+        }
+        if let s = p.scan { ctx.draw(s, in: CGRect(x: 30, y: 500, width: 535, height: 535 * Double(s.height) / Double(s.width))) }
+        ctx.endPDFPage()
+    }
+    ctx.closePDF()
+    return data as Data
+}
+let part = "Shared Library/In part/two pages.pdf", mixed = "Shared Library/In part/letter with a scan.pdf", onlyChinese = "Shared Library/In part/chinese.png"
+put(part, pdf(pages: [(nil, picture(["First page of a made-up scan, number 4471"])), (nil, picture(["Second page of a made-up scan, number 5582"]))]))
+put(mixed, pdf(pages: [("A made-up letter with its text in it, number 6693.", nil), (nil, picture(["The signed page of the letter, number 7704"]))]))
+put(onlyChinese, png(picture(["供应协议合同编号货物运输保险条款", "质量检验报告化学品安全技术说明书"], size: 50)))
+round()
+let whole = [part: text(part), mixed: text(mixed), onlyChinese: text(onlyChinese), twoScripts: text(twoScripts)]
+check("the made-up files are read whole first", (whole[part]!!).contains("5582") && (whole[mixed]!!).contains("7704") && letters(whole[onlyChinese]!!) >= 20, "\(whole)")
+memoryDict = memoryNow()
+files = memoryDict["files"] as! [String: [String: Any]]
+func leave(_ path: String, _ t: String?, _ note: String) {
+    files[path]?["st"] = t == nil ? "little-text" : "ok"; files[path]?["c"] = (t ?? "").utf16.count; files[path]?["n"] = note
+    if let t { try! Data(t.utf8).write(to: out.appendingPathComponent(textName(path))) } else { try? FileManager.default.removeItem(at: out.appendingPathComponent(textName(path))) }
+}
+leave(part, "First page of a made-up scan, number 4471", recognitionNote(read: 1, of: 2, beyond: 0))
+leave(mixed, "A made-up letter with its text in it, number 6693.", "")
+leave(twoScripts, "Contrato de fornecimento para o armazém, número 9034", recognitionNote(read: 1, of: 1, beyond: 0))
+leave(onlyChinese, nil, "")
+memoryDict["files"] = files
+memoryDict["recheck"] = 1
+memoryDict["repair"] = ["pending": [String](), "read": 4615, "changed": 1102, "changedPaths": [marked.keys.sorted()[0]]]
+plant(memoryDict)
+let toLookAt = files.filter { ["ok", "little-text", "empty"].contains($0.value["st"] as? String ?? "") && [.pdf, .picture, .pages].contains(kind($0.key)) }.count
+put("Shared Library/In part/a newcomer.png", png(picture(["A newcomer while the look is under way, number 8815"])))
+_ = runRound(settings(recognise: false))
+check("while they wait for mains power, what is held of them stays in the catalog", catalogNow()[part]?["st"] as? String == "ok" && text(part) == "First page of a made-up scan, number 4471")
+// A round whose time is up soon: the newcomer goes before the files that are only looked at again.
+var looks = Date()
+readNow = filesRead
+_ = runRound(settings(["--for", "10"], recognise: true), now: { if filesRead > readNow { looks = looks.addingTimeInterval(20) }; return looks })
+cat = catalogNow()
+check("a new file is read before those that are read again", st("Shared Library/In part/a newcomer.png") == "ok" && filesRead - readNow == 1, "\(st("Shared Library/In part/a newcomer.png")), \(filesRead - readNow) read")
+round()
+for (path, t) in whole { check("\(path) is whole again", text(path) == t && st(path) == "ok", text(path) ?? "no text") }
+check("every PDF and picture is read again, counted from the start of this look, and 4 came out with another text", stateFile()["repair"] as? String == "done" && stateFile()["repair_read"] as? Int == toLookAt && stateFile()["repair_changed"] as? Int == 4, "\(toLookAt): \(stateFile())")
+let listedWhole = ((try? JSONSerialization.jsonObject(with: Data(contentsOf: out.appendingPathComponent("repaired.json")))) as? [String: Any])?["paths"] as? [String] ?? []
+check("the four are listed for the engine, beside those listed before", listedWhole.sorted() == (Array(whole.keys) + [marked.keys.sorted()[0]]).sorted(), "\(listedWhole)")
+readNow = filesRead
+round()
+check("this look is done once", filesRead == readNow, "\(filesRead - readNow) read")
+
+// ---- Box Drive there, but showing no file at all (0.2.3) -----------------------------------------------------------
+// Signed out, Box Drive can show its folder with nothing in it: what was read is held for as long as its texts are
+// kept, two days, and let go only then.
+let catalogFull = try? Data(contentsOf: out.appendingPathComponent("catalog.json"))
+let textsFull = texts()
+let shown = box.appendingPathComponent("Shared Library"), hidden = top.appendingPathComponent("hidden")
+try! FileManager.default.moveItem(at: shown, to: hidden)
+let emptiedAt = Date()
+func emptyRound(after hours: Double) -> RoundState { runRound(settings(recognise: true), now: { emptiedAt.addingTimeInterval(hours * 3600) }) }
+func catalogKept() -> Bool { (try? Data(contentsOf: out.appendingPathComponent("catalog.json"))) == catalogFull && texts() == textsFull }
+state = emptyRound(after: 0)
+check("a Box Drive that shows no file lets nothing go", state.state == "empty" && catalogKept(), state.state)
+check("the state says why, and until when", state.why.contains("shows no file") && (stateFile()["held_until_ms"] as? Double ?? 0) == ((emptiedAt.timeIntervalSince1970 + 2 * 24 * 3600) * 1000), "\(stateFile())")
+state = emptyRound(after: 47)
+check("nor after 47 hours", state.state == "empty" && catalogKept(), state.state)
+try! FileManager.default.moveItem(at: hidden, to: shown)
+readNow = filesRead
+state = emptyRound(after: 47.5)
+check("when the files are back nothing is read again", state.state == "done" && filesRead == readNow && catalogKept(), "\(state.state), \(filesRead - readNow) read")
+try! FileManager.default.moveItem(at: shown, to: hidden)
+state = emptyRound(after: 60)
+check("the two days begin anew the next time", state.state == "empty" && catalogKept(), state.state)
+state = emptyRound(after: 60 + 49)
+check("after two days with no file they are let go", state.state == "done" && catalogNow().isEmpty, state.state)
+try! FileManager.default.moveItem(at: hidden, to: shown)
+readNow = filesRead
+state = emptyRound(after: 60 + 50)
+check("and taken up again without being read when they come back", catalogKept() && filesRead == readNow, "\(filesRead - readNow) read")
 
 // ---- Box Drive not there -------------------------------------------------------------------------------------
 let catalogBefore = try? Data(contentsOf: out.appendingPathComponent("catalog.json"))

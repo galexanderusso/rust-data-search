@@ -20,7 +20,7 @@ import CryptoKit
 import Compression
 import Foundation
 
-let readerVersion = "0.2.0"
+let readerVersion = "0.2.3"
 
 // ---- What it is told -------------------------------------------------------------------------------------------
 
@@ -169,7 +169,7 @@ struct Known: Codable, Equatable {
     var s: Int64          // size
     var m: Double         // date of change, in milliseconds since 1970
     var fp: String        // fingerprint of the content; empty when not taken (left out, kept only online)
-    var st: String        // "ok", "left-out", "online-only", "wait-mains", "little-text", "password", "damaged", "too-large", "empty", "failed"
+    var st: String        // "ok", "left-out", "online-only", "wait-mains", "little-text", "password", "damaged", "too-large", "empty", "failed", "try-again", "no-answer"
     var why: String       // for the status, when not ok
     var c: Int            // length of the text, when ok
     var n: String         // the note on how the text was read
@@ -183,6 +183,73 @@ struct Memory: Codable {
     /// Files that vanished, with their text kept for a while (by `keepGoneFor`) though the catalog no longer names
     /// them: a folder that Box Drive shows empty for a moment, then fills again, costs no text recognition twice.
     var gone: [String: Gone]?
+    /// The repair of 0.2.1, once after the update from an earlier reader (Round.swift). None before it was begun.
+    var repair: Repair?
+    /// The look after the update, once (Round.swift): 1 once the files of the look of 0.2.2 were on the repair's list,
+    /// 2 once those of the wider look of 0.2.3 are.
+    var recheck: Int?
+    /// The files for which the text recognition did not answer when they were last asked about (0.2.3).
+    var silent: [String: Silent]?
+    /// The version of the reader that wrote this memory (0.2.3): the files set aside are tried again by the next one.
+    var reader: String?
+    /// Since when Box Drive's folder has been there and shown no file, in seconds since 1970 (0.2.3). None otherwise.
+    var emptySince: Double?
+}
+
+/// A file for which the text recognition did not answer. A round counts only when the recognition answered for
+/// another file in it: while macOS prepares it, or many programs ask at once, it answers for none, and that says
+/// nothing of the file. After `mostSilentRounds` such rounds in a row the file is set aside: "no-answer", or, when its
+/// text is held from before, that text as it is. It is read again when it changes, or by a later version of the reader.
+struct Silent: Codable {
+    var fp: String        // the content asked about
+    var rounds = 0
+    var aside = false
+}
+
+/// After this many rounds in a row in which a file got no answer while others did, it is set aside.
+let mostSilentRounds = 3
+
+/// What is read again once after the update (0.2.3): every PDF, picture and Pages file that was read, with or without
+/// a text. An earlier reader could take a page whose text recognition did not answer for an empty page, and could leave
+/// Chinese lines out when Apple's finder of text boxes did not answer. Its record often says nothing of it: a PDF with
+/// text on its other pages, and a picture without its Chinese lines, look like any other file that was read.
+func toLookAtAgain(_ files: [String: Known]) -> [String] {
+    files.filter { ["ok", "little-text", "empty"].contains($0.value.st) && [.pdf, .picture, .pages].contains(kind($0.key)) }.keys.sorted()
+}
+
+/// A reader before 0.2.1 could put the text of one content under the name of a file of another content, in a round
+/// where the place it took the text from had been written anew (Round.swift). Once, after the update, every file
+/// whose text may be such a copy is read again: a text whose length is not the one the catalog gives, and a text
+/// that is byte for byte the text of a file of other content. Most of the second kind are right (a document saved
+/// twice), but the figures alone cannot tell them from a wrong copy of the same length.
+struct Repair: Codable {
+    /// Still to read again.
+    var pending: [String] = []
+    /// Read again so far, and of those how many came out other than they were held.
+    var read = 0
+    var changed = 0
+    /// The files read again whose text changed and that are still read: the engine takes them in again, for their
+    /// size, date and length in the catalog may not have changed (repaired.json).
+    var changedPaths: [String] = []
+    /// Of those still to read, the ones found on battery to need text recognition: not opened again before the Mac is
+    /// on mains power (0.2.3).
+    var mains: [String]?
+}
+
+/// The files to read again, of those held and of those gone: by the rules of `Repair`.
+func suspects(_ memory: Memory, _ out: Out) -> Set<String> {
+    var suspect = Set<String>()
+    var byText: [String: (contents: Set<String>, paths: [String])] = [:]
+    let all = memory.files.map { ($0.key, $0.value) } + (memory.gone ?? [:]).map { ($0.key, $0.value.known) }
+    for (path, k) in all where k.st == "ok" {
+        guard let text = out.read(textName(path)) else { suspect.insert(path); continue }
+        if recordedLength(String(decoding: text, as: UTF8.self)) != k.c { suspect.insert(path) }
+        let key = SHA256.hash(data: text).map { String(format: "%02x", $0) }.joined()
+        byText[key, default: ([], [])].contents.insert(k.fp)
+        byText[key, default: ([], [])].paths.append(path)
+    }
+    for group in byText.values where group.contents.count > 1 { suspect.formUnion(group.paths) }
+    return suspect
 }
 
 struct Gone: Codable {
@@ -200,11 +267,27 @@ struct RoundState: Codable {
     var reader = readerVersion
     var when_ms: Double = 0
     /// "reading", "done" (all read that can be), "stopped" (the time was up, or the engine stopped it),
-    /// "no-box" (Box Drive's folder is not there).
+    /// "no-box" (Box Drive's folder is not there), "empty" (it is there but shows no file, and what was read is held).
     var state = "reading"
     var why = ""
     var files = 0, read = 0, to_read = 0, wait_mains = 0, online_only = 0, little_text = 0, not_read = 0
     var left_out: [String: Int] = [:]
+    /// The repair of 0.2.1 (`Repair`): "under way" in the rounds it reads, "done" in the round it ends, and empty
+    /// when there is none or it ended in an earlier round. With how many were read again, how many changed, and how
+    /// many are left.
+    var repair = ""
+    var repair_read = 0, repair_changed = 0, repair_left = 0
+    /// The files for which the text recognition did not answer (0.2.3), those set aside included: how many, and the
+    /// first five by name, each with its reason.
+    var stuck = 0
+    var stuck_examples: [Stuck] = []
+    /// Until when what was read is held while Box Drive shows no file (0.2.3): 0 when it shows files.
+    var held_until_ms: Double = 0
+}
+
+struct Stuck: Codable {
+    var path: String
+    var why: String
 }
 
 // ---- The walk --------------------------------------------------------------------------------------------------
@@ -400,6 +483,10 @@ final class CellsOfSheet: NSObject, XMLParserDelegate {
 /// A picture whose recognised text has fewer letters and digits than this is left out: a photograph with a stray
 /// word on it is no document.
 let leastLettersOfAPicture = 20
+
+/// A picture with a side of fewer pixels than this holds no text, and the text recognition is not asked: it refuses
+/// such a picture each time (Read.swift).
+let leastSideOfAPicture = 3
 
 /// A page of a PDF with fewer letters and digits than this in it is taken for a scan, and its text recognised.
 let leastLettersOfAPage = 16

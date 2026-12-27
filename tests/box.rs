@@ -100,6 +100,117 @@ fn what_lies_outside_the_folders_taken_or_on_the_box_list_is_never_taken_and_a_f
     b.assert_untouched();
 }
 
+/// A Box file that waits is named in the status, with its reason, as for Tresorit and mail (0.2.6): places and
+/// reasons, never text.
+#[test]
+fn the_box_files_that_wait_are_named_in_the_status_with_their_reason() {
+    let dir = scratch("box-waiting-named");
+    let home = dir.join("home");
+    let b = box_standin(&home);
+    let fine = format!("{}/Notes/fine.txt", TAKE);
+    let ahead = format!("{}/Notes/ahead.txt", TAKE);
+    let (ok, short) = ("A made-up text in order: the word garganeyford6604.", "A made-up text the catalog is ahead of by one: smewcroft2217.");
+    b.put_text(&fine, ok);
+    b.put_text(&ahead, short);
+    let mut long = readable(short, json!({}));
+    long["c"] = json!(short.encode_utf16().count() + 1);
+    b.write_catalog(json!(3), &[(fine.as_str(), readable(ok, json!({}))), (ahead.as_str(), long)]);
+    let mut copy = Copy::start(&home, &settings(&[]));
+    copy.hello();
+    log_with(&mut copy, "| Box | 1 newly taken in,");
+    let status = status_with(&mut copy, "Waiting for the next look: 1.");
+    let box_part = &status[status.find("  Box files:").unwrap()..];
+    assert!(box_part.contains(&format!("      {}: the text on disk has {} characters and the catalog says {}", ahead, short.encode_utf16().count(), short.encode_utf16().count() + 1)), "{}", status);
+    assert!(!status.contains("smewcroft2217"), "no text is shown: {}", status);
+    copy.stop();
+    b.assert_untouched();
+}
+
+/// The repair of the reader 0.2.1 can put a text right without changing its size, date or length in the catalog:
+/// the engine takes in again the files the reader names in repaired.json, and only those whose text changed.
+#[test]
+fn a_text_the_reader_repaired_is_taken_in_again_although_its_catalog_entry_is_the_same() {
+    let dir = scratch("box-repaired");
+    let home = dir.join("home");
+    let b = box_standin(&home);
+    let copied = format!("{}/Repair/copied.txt", TAKE);
+    let kept = format!("{}/Repair/kept.txt", TAKE);
+    let (wrong, right) = ("A made-up text of one length, the word bramblingcove3047.", "A made-up text of one length, the word hawfinchvales5813.");
+    let other = "A made-up text that the repair left as it was: wheatearholt2651.";
+    assert_eq!(wrong.len(), right.len());
+    b.put_text(&copied, wrong);
+    b.put_text(&kept, other);
+    b.write_catalog(json!(3), &[(copied.as_str(), readable(wrong, json!({}))), (kept.as_str(), readable(other, json!({})))]);
+    let mut copy = Copy::start(&home, &settings(&[]));
+    copy.hello();
+    log_with(&mut copy, "| Box | 2 newly taken in,");
+    // The repair: one text put right at the same length, the catalog as it was, and both files named for the engine.
+    b.put_text(&copied, right);
+    b.put_raw(&b.index.join("repaired.json"), json!({ "v": 1, "paths": [copied, kept] }).to_string().as_bytes());
+    log_with(&mut copy, "| Box | 1 newly taken in,");
+    let (reply, _) = copy.call("datasearch_explore", json!({ "query": "hawfinchvales5813" }));
+    assert_eq!(results(&reply), [format!("Box: {}", copied)], "{}", reply);
+    let (reply, _) = copy.call("datasearch_explore", json!({ "query": "bramblingcove3047" }));
+    assert!(results(&reply).is_empty(), "the wrong text is gone: {}", reply);
+    let (reply, _) = copy.call("datasearch_explore", json!({ "query": "wheatearholt2651" }));
+    assert_eq!(results(&reply), [format!("Box: {}", kept)], "{}", reply);
+    copy.stop();
+    b.assert_untouched();
+}
+
+/// The counts of the reader's repair after the update (reader 0.2.1) are in its line, in the status as in the log.
+/// No round is run: the reader is named by a made-up file, and the state of its round is written by the test.
+#[test]
+fn the_counts_of_the_readers_repair_are_in_its_line() {
+    let dir = scratch("box-repair-line");
+    let reader = dir.join("made-up-reader");
+    std::fs::write(&reader, "not a program").unwrap();
+    let home = dir.join("home");
+    let b = box_standin(&home);
+    let note = format!("{}/Notes/note.txt", TAKE);
+    let text = "A made-up note, the word shagbarrow4426.";
+    b.put_text(&note, text);
+    b.write_catalog(json!(3), &[(note.as_str(), readable(text, json!({})))]);
+    let state = |repair: &str, left: u64| json!({ "v": 1, "reader": "0.2.1", "when_ms": 1795000000000.0f64, "state": "done", "why": "", "files": 1, "read": 1, "to_read": 0, "wait_mains": 0, "online_only": 0, "little_text": 0, "not_read": 0, "left_out": {}, "repair": repair, "repair_read": 190, "repair_changed": 2, "repair_left": left }).to_string();
+    b.put_raw(&b.index.join("state.json"), state("under way", 5).as_bytes());
+    let mut copy = Copy::start(&home, &settings(&[("DATASEARCH_BOX_READER", reader.to_str().unwrap())]));
+    copy.hello();
+    status_with(&mut copy, "1 files in the folders taken, 1 read, the repair after the update: 190 file(s) read again so far, 2 with another text, 5 still to read again.");
+    b.put_raw(&b.index.join("state.json"), state("done", 0).as_bytes());
+    status_with(&mut copy, "1 files in the folders taken, 1 read, the repair after the update is done: 190 file(s) read again, 2 with another text.");
+    copy.stop();
+    b.assert_untouched();
+}
+
+/// The Box files the Mac's text recognition does not answer for are named in the status, the first five, with the
+/// reader's reason (0.2.8): places and reasons, never text. No round is run: the state is written by the test.
+#[test]
+fn the_box_files_without_an_answer_are_named_in_the_status_and_do_not_hold_back_the_bar() {
+    let dir = scratch("box-stuck-named");
+    let home = dir.join("home");
+    let b = box_standin(&home);
+    let note = format!("{}/Notes/note.txt", TAKE);
+    let text = "A made-up note, the word brentgoosefold7315.";
+    b.put_text(&note, text);
+    let stuck: Vec<String> = (1..=5).map(|i| format!("{}/Pictures/silent {}.png", TAKE, i)).collect();
+    let mut entries = vec![(note.as_str(), readable(text, json!({})))];
+    entries.extend(stuck.iter().map(|p| (p.as_str(), json!({ "s": 10, "m": 1795000000000.0f64, "st": "no-answer" }))));
+    b.write_catalog(json!(3), &entries);
+    let examples: Vec<_> = stuck.iter().map(|p| json!({ "path": p, "why": "the made-up reason of the reader" })).collect();
+    b.put_raw(&b.index.join("state.json"), json!({ "v": 1, "reader": "0.2.3", "when_ms": 1795000000000.0f64, "state": "done", "why": "", "files": 8, "read": 1, "to_read": 0, "wait_mains": 0, "online_only": 0, "little_text": 0, "not_read": 7, "left_out": {}, "stuck": 7, "stuck_examples": examples }).to_string().as_bytes());
+    let mut copy = Copy::start(&home, &settings(&[]));
+    copy.hello();
+    log_with(&mut copy, "| Box | 1 newly taken in,");
+    let status = status_with(&mut copy, "The Mac's text recognition did not answer for 7 file(s), the first 5:");
+    for p in &stuck {
+        assert!(status.contains(&format!("      {}: the made-up reason of the reader", p)), "{}", status);
+    }
+    let bar = status.lines().find(|l| l.contains("Box, words:")).unwrap_or_else(|| panic!("the bar of Box: {}", status));
+    assert!(bar.contains("100%"), "they hold nothing back: {}", bar);
+    copy.stop();
+    b.assert_untouched();
+}
+
 #[test]
 fn the_same_text_in_tresorit_and_in_box_is_one_result_with_both_places_and_the_source_filter_holds() {
     let dir = scratch("box-and-tresorit");
@@ -493,7 +604,7 @@ fn the_real_reader_reads_a_made_up_box_drive_in_the_background_and_changes_nothi
         let (reply, _) = copy.call("datasearch_explore", json!({ "query": word }));
         assert!(results(&reply).is_empty(), "what is kept out or outside the folders taken is never found: {}", reply);
     }
-    let status = status_with(&mut copy, "The reader of Box files 0.2.0, last round");
+    let status = status_with(&mut copy, "The reader of Box files 0.2.3, last round");
     assert!(status.contains("Box files: taken in as of"), "{}", status);
     copy.stop();
     assert!(before == snapshot(&root), "the reader and the engine changed nothing in the made-up Box Drive");
@@ -501,6 +612,46 @@ fn the_real_reader_reads_a_made_up_box_drive_in_the_background_and_changes_nothi
     let theirs = home.join("RustDataSearch").join("box");
     let catalog = std::fs::read_to_string(theirs.join("catalog.json")).unwrap();
     assert!(!catalog.contains("Kept out") && !catalog.contains("Elsewhere"), "{}", catalog);
+}
+
+/// Signed out, Box Drive can show its folder with nothing in it: what is held of Box stays and is still found, and the
+/// status and the cover of a search say so (0.2.8). Two files only: fewer than the engine's own hold-over looks at.
+#[test]
+fn a_box_drive_that_shows_no_file_loses_nothing_that_is_held_and_the_status_says_so() {
+    if !cfg!(target_os = "macos") {
+        eprintln!("LEFT OUT: the reader of Box files runs on the Mac only.");
+        return;
+    }
+    let dir = scratch("box-shows-nothing");
+    let home = dir.join("home");
+    let root = dir.join("Box-Box");
+    std::fs::create_dir_all(root.join("Notes")).unwrap();
+    let files = [("Notes/supply.txt", "A made-up note on the supply of drums: gadwallbrook4471."), ("top.txt", "A made-up file at the top: scoterledge9026.")];
+    for (path, text) in files {
+        std::fs::write(root.join(path), text).unwrap();
+    }
+    let mut copy = Copy::start(&home, &[("DATASEARCH_BOX_ROOT", root.to_str().unwrap()), ("DATASEARCH_BOX_FOLDERS", ""), ("DATASEARCH_LOOK_MS", "300"), ("DATASEARCH_BOX_EVERY_MS", "500"), ("DATASEARCH_HOLD_OVER_MS", "1")]);
+    copy.hello();
+    log_with(&mut copy, "| Box | 2 newly taken in,");
+    std::fs::rename(root.join("Notes"), dir.join("Notes aside")).unwrap();
+    std::fs::rename(root.join("top.txt"), dir.join("top aside.txt")).unwrap();
+    let log = log_with(&mut copy, "| Box | not read: Box Drive's folder is there but shows no file in the folders taken");
+    assert!(!log.contains("2 dropped"), "{}", log);
+    let status = status_with(&mut copy, "BOX DRIVE SHOWS NO FILE.");
+    assert!(status.contains("What was taken in before is kept and still searched, until ") && status.contains("Taken in: 2"), "{}", status);
+    for (path, text) in files {
+        let (reply, _) = copy.call("datasearch_explore", json!({ "query": word_of(text) }));
+        assert_eq!(results(&reply), [format!("Box: {}", path)], "{}", reply);
+        assert!(reply.contains("Box Drive's folder is there but shows no file"), "the cover says so: {}", reply);
+    }
+    // The files are back: nothing was lost, and nothing is said of it any more.
+    std::fs::rename(dir.join("Notes aside"), root.join("Notes")).unwrap();
+    std::fs::rename(dir.join("top aside.txt"), root.join("top.txt")).unwrap();
+    wait_until("the reader sees the files again", 30, || !copy.status().contains("BOX DRIVE SHOWS NO FILE."));
+    assert!(copy.status().contains("Taken in: 2"));
+    copy.stop();
+    let log = log_of(&home.join("RustDataSearch"));
+    assert!(!log.contains("2 dropped") && log.matches("| Box | 2 newly taken in,").count() == 1, "nothing was let go, nor taken in again: {}", log);
 }
 
 #[test]

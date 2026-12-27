@@ -33,7 +33,8 @@ pub struct State {
     pub v: u32,
     pub reader: String,
     pub when_ms: f64,
-    /// "reading", "done", "stopped" or "no-box".
+    /// "reading", "done", "stopped", "no-box", or "empty" (reader 0.2.3): Box Drive's folder is there but shows no
+    /// file, and what was read before is held until `held_until_ms`.
     pub state: String,
     pub why: String,
     pub files: u64,
@@ -44,6 +45,25 @@ pub struct State {
     pub little_text: u64,
     pub not_read: u64,
     pub left_out: BTreeMap<String, u64>,
+    /// The repair once after the update from a reader before 0.2.1: "under way", "done" in the round it ended, and
+    /// empty when there is none or it ended before. With how many files were read again, how many came out with
+    /// another text, and how many are left.
+    pub repair: String,
+    pub repair_read: u64,
+    pub repair_changed: u64,
+    pub repair_left: u64,
+    /// The files the Mac's text recognition did not answer for (reader 0.2.3): how many, and the first five by name,
+    /// each with its reason.
+    pub stuck: u64,
+    pub stuck_examples: Vec<Stuck>,
+    pub held_until_ms: f64,
+}
+
+#[derive(Deserialize, Clone, Default)]
+#[serde(default)]
+pub struct Stuck {
+    pub path: String,
+    pub why: String,
 }
 
 pub fn state(data: &Path) -> Option<State> {
@@ -52,12 +72,22 @@ pub fn state(data: &Path) -> Option<State> {
 }
 
 impl State {
+    /// Until when what was read is held while Box Drive shows no file, for the status and the cover of a search. None
+    /// when it shows files.
+    pub fn held_while_empty(&self) -> Option<String> {
+        (self.state == "empty").then(|| crate::log::stamp_of_time(std::time::UNIX_EPOCH + Duration::from_millis(self.held_until_ms as u64)))
+    }
     /// The line for the access log.
     pub fn line(&self) -> String {
-        if self.state == "no-box" {
+        if self.state == "no-box" || self.state == "empty" {
             return format!("not read: {}", self.why);
         }
         let mut parts = vec![format!("{} files in the folders taken, {} read", self.files, self.read)];
+        match self.repair.as_str() {
+            "under way" => parts.push(format!("the repair after the update: {} file(s) read again so far, {} with another text, {} still to read again", self.repair_read, self.repair_changed, self.repair_left)),
+            "done" => parts.push(format!("the repair after the update is done: {} file(s) read again, {} with another text", self.repair_read, self.repair_changed)),
+            _ => {}
+        }
         if self.to_read > 0 {
             parts.push(format!("{} waiting for the next round", self.to_read));
         }

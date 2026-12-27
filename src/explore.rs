@@ -404,6 +404,8 @@ pub fn explore(engine: &Engine, args: &Value) -> Reply {
                 }
                 if box_missing {
                     s.push_str(&format!(". Box Drive was not found on this Mac ({}): nothing new is read from Box, and the files taken in before are kept and searched. Tell the user", engine.cfg.box_root.display()));
+                } else if let Some(until) = crate::reader::state(data).and_then(|r| r.held_while_empty()) {
+                    s.push_str(&format!(". Box Drive's folder is there but shows no file (it may be signed out): nothing new is read from Box, and the files taken in before are kept and searched until {}. Tell the user", until));
                 }
                 s.push('.');
                 s

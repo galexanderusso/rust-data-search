@@ -6,7 +6,7 @@ files in Box Drive (all of it, or the folders named in its settings) that its ow
 read. It finds
 things by their words or by their meaning.
 
-Version 0.2.5. Licence: MIT. What changed in each version is in `CHANGELOG.md`, beside the code of the project.
+Version 0.2.8. Licence: MIT. What changed in each version is in `CHANGELOG.md`, beside the code of the project.
 
 ## What it is, and what it is not
 
@@ -76,6 +76,8 @@ Changing the setting never reads again what is already held: only what is newly 
 If Box Drive's folder is not on the Mac (Box Drive not installed, or not signed in), nothing is read from Box.
 Box files taken in before are kept and still searched, and the status report and the cover of every reply say
 that Box Drive was not found.
+If the folder is there but shows no file at all, as when Box Drive is signed out, the Box files taken in before are
+kept and still searched for two days, and the status report and the cover of a search say so.
 
 ## The model, and how to get it
 

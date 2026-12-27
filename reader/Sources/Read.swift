@@ -34,28 +34,54 @@ let latinLanguages = ["pt-BR", "es-ES", "en-US"]
 /// Read only where text was left unread by the first reading.
 let chineseLanguages = ["zh-Hans", "zh-Hant", "en-US"]
 
-private func recognise(_ image: CGImage, _ languages: [String]) -> [VNRecognizedTextObservation] {
+/// The one place where the Mac's text recognition is asked: the reader's checks put a stand-in here that does not
+/// answer, as the Mac's own does not while macOS prepares it or while many programs ask at once.
+var askRecognition: (CGImage, VNRecognizeTextRequest) throws -> Void = { image, request in
+    try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+}
+
+/// The one place where Apple's quick finder of text boxes is asked: the checks put a stand-in here as well.
+var askTextBoxes: (CGImage, VNDetectTextRectanglesRequest) throws -> Void = { image, request in
+    try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+}
+
+/// How often the text recognition answered in this run of the program: a round knows from it whether the Mac's
+/// recognition is at work at all (Round.swift).
+var recognitionAnswers = 0
+
+/// What text recognition found, or nil when it did not answer.
+private func recognise(_ image: CGImage, _ languages: [String]) -> [VNRecognizedTextObservation]? {
     let r = VNRecognizeTextRequest()
     r.recognitionLevel = .accurate
     r.recognitionLanguages = languages
     r.usesLanguageCorrection = true
-    do { try VNImageRequestHandler(cgImage: image, options: [:]).perform([r]) } catch { return [] }
+    do { try askRecognition(image, r) } catch { return nil }
+    recognitionAnswers += 1
     return r.results ?? []
 }
+
+/// Whether a picture is too small for the Mac's text recognition: it refuses every picture with a side of 2 pixels
+/// or less, each time it is asked (measured on macOS 27.3). Such a picture holds no text (0.2.3).
+func tooSmall(_ image: CGImage) -> Bool { image.width < leastSideOfAPicture || image.height < leastSideOfAPicture }
 
 /// The text of one picture. Vision reads Portuguese, Spanish and English with their accents only when Chinese
 /// is not first in its list, and reads no Chinese when it is not. So the picture is read first in those three,
 /// and Apple's quick finder of text boxes then says whether any text was left unread: only then is it read again
-/// with Chinese first, and the lines that hold Chinese are added.
-func textOfPicture(_ image: CGImage) -> String {
-    let latin = recognise(image, latinLanguages)
+/// with Chinese first, and the lines that hold Chinese are added. Nil when the recognition did not answer: that
+/// says nothing of the picture, and the file is read again at the next round (0.2.2; before, it counted as no text).
+func textOfPicture(_ image: CGImage) -> String? {
+    if tooSmall(image) { return "" }
+    guard let latin = recognise(image, latinLanguages) else { return nil }
     var lines = latin.compactMap { $0.topCandidates(1).first?.string }
     let boxes = VNDetectTextRectanglesRequest()
-    try? VNImageRequestHandler(cgImage: image, options: [:]).perform([boxes])
+    // A finder that does not answer says nothing of what was left unread: not taken as read, or Chinese lines would be
+    // dropped without a word (0.2.3).
+    do { try askTextBoxes(image, boxes) } catch { return nil }
     let read = latin.map { $0.boundingBox.insetBy(dx: -0.01, dy: -0.01) }
     let unread = (boxes.results ?? []).filter { box in !read.contains { $0.contains(CGPoint(x: box.boundingBox.midX, y: box.boundingBox.midY)) } }
     if !unread.isEmpty {
-        let chinese = recognise(image, chineseLanguages).compactMap { $0.topCandidates(1).first?.string }.filter { $0.unicodeScalars.contains(where: isChinese) }
+        guard let found = recognise(image, chineseLanguages) else { return nil }
+        let chinese = found.compactMap { $0.topCandidates(1).first?.string }.filter { $0.unicodeScalars.contains(where: isChinese) }
         lines += chinese
     }
     return lines.joined(separator: "\n")
@@ -68,10 +94,23 @@ func picturesIn(_ url: URL) -> [CGImage]? {
     return (0..<min(n, mostRecognisedPages)).compactMap { CGImageSourceCreateImageAtIndex(source, $0, nil) }
 }
 
+/// A file whose text recognition did not answer: not a verdict on the file, so nothing of it lasts (Round.swift).
+func noAnswer(pages: Int? = nil) -> Reading {
+    Reading(st: "try-again", why: "the Mac's text recognition did not answer: read again at the next round", pages: pages)
+}
+
 func readPicture(_ url: URL, recognise: Bool) -> Reading {
-    guard recognise else { return Reading(st: "wait-mains", why: "a picture: its text is recognised on mains power only") }
+    if !recognise {
+        // On battery only its size is looked at: a picture too small to hold text needs no mains power (0.2.3).
+        guard let pictures = picturesIn(url), !pictures.isEmpty, pictures.allSatisfy(tooSmall) else { return Reading(st: "wait-mains", why: "a picture: its text is recognised on mains power only") }
+    }
     guard let pictures = picturesIn(url), !pictures.isEmpty else { return Reading(st: "damaged", why: "the picture cannot be opened") }
-    let text = pictures.map(textOfPicture).filter { !$0.isEmpty }.joined(separator: "\n\n")
+    var texts: [String] = []
+    for p in pictures {
+        guard let t = textOfPicture(p) else { return noAnswer(pages: pictures.count) }
+        if !t.isEmpty { texts.append(t) }
+    }
+    let text = texts.joined(separator: "\n\n")
     if letters(text) < leastLettersOfAPicture {
         return Reading(st: "little-text", why: "a picture with almost no text in it")
     }
@@ -106,7 +145,7 @@ func readPDF(_ document: PDFDocument?, recognise: Bool) -> Reading {
         var read = 0
         for i in scanned.prefix(mostRecognisedPages) {
             guard let page = doc.page(at: i), let image = picture(of: page) else { continue }
-            let t = textOfPicture(image)
+            guard let t = textOfPicture(image) else { return noAnswer(pages: count) }
             if !t.isEmpty { texts[i] = t; read += 1 }
         }
         if read > 0 {
@@ -149,7 +188,7 @@ func readZipped(_ url: URL, _ k: Kind, recognise: Bool) -> Reading {
         for name in ["preview.jpg", "QuickLook/Thumbnail.jpg"] {
             guard let jpg = zip.part(name), let source = CGImageSourceCreateWithData(jpg as CFData, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { continue }
             guard recognise else { return Reading(st: "wait-mains", why: "a Pages document: its picture is read on mains power only") }
-            let t = textOfPicture(image)
+            guard let t = textOfPicture(image) else { return noAnswer(pages: 1) }
             if letters(t) == 0 { return Reading(st: "empty", why: "no text was found in the picture Pages keeps of it") }
             return Reading(text: t, note: recognitionNote(read: 1, of: 1, beyond: 0) + "; only the first page, from the picture Pages keeps of it", pages: 1, partial: true)
         }
