@@ -1,3 +1,5 @@
+<img src="connector/icon.png" width="96" alt="Rust Data Search icon">
+
 # Rust Data Search: one search across Tresorit documents, Apple Mail and Box files on a Mac
 
 A local, read-only search engine for the Claude desktop app on a Mac. It gives Claude one ranked list across the
